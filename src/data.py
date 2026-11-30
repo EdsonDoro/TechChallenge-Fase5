@@ -38,11 +38,11 @@ def _numeric(series: pd.Series) -> pd.Series:
         return series.dt.day.where(series.dt.year.eq(1900)).astype("float64")
     cleaned = series.astype("string").str.strip().str.replace(",", ".", regex=False)
     numeric = pd.to_numeric(cleaned, errors="coerce")
-    if numeric.notna().any():
-        return numeric
-    parsed = pd.to_datetime(series, errors="coerce")
+    # Recupera somente datas serializadas pelo Excel como janeiro de 1900,
+    # sem converter datas reais de nascimento em idade.
+    parsed = pd.to_datetime(series.where(numeric.isna()), errors="coerce")
     excel_age = parsed.dt.day.where(parsed.dt.year.eq(1900))
-    return excel_age.astype("float64")
+    return numeric.fillna(excel_age).astype("float64")
 
 
 def _phase_numeric(series: pd.Series) -> pd.Series:
