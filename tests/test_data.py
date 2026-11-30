@@ -51,3 +51,13 @@ def test_quality_gate_rejects_out_of_range_target():
     data = build_transition_dataset(_sample_sheets())
     data.loc[0, "INDE_futuro"] = 12
     assert any("fora do intervalo" in item for item in validate_transition_dataset(data))
+
+
+def test_numeric_converts_excel_january_1900_date_without_parsing_arbitrary_text():
+    from src.data import _numeric
+
+    values = pd.Series(["1900-01-09 00:00:00", "texto livre", "7,5"])
+    converted = _numeric(values)
+    assert converted.iloc[0] == 9
+    assert pd.isna(converted.iloc[1])
+    assert converted.iloc[2] == 7.5
