@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+*.py[cod]
+data/raw/*
+data/processed/*
+mlruns/
