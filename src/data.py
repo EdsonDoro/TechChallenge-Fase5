@@ -40,9 +40,15 @@ def _numeric(series: pd.Series) -> pd.Series:
     numeric = pd.to_numeric(cleaned, errors="coerce")
     # Recupera somente datas serializadas pelo Excel como janeiro de 1900,
     # sem converter datas reais de nascimento em idade.
-    parsed = pd.to_datetime(series.where(numeric.isna()), errors="coerce")
-    excel_age = parsed.dt.day.where(parsed.dt.year.eq(1900))
-    return numeric.fillna(excel_age).astype("float64")
+    # Evita tentar interpretar textos arbitrários como datas. Só recupera
+    # representações explícitas de datas-seriais de janeiro/1900.
+    text = series.astype("string").str.strip()
+    day = text.str.extract(
+        r"^(?:1900[-/]0?1[-/](\\d{1,2})|0?1[-/](\\d{1,2})[-/]1900)(?:\\s.*)?$",
+        expand=True,
+    )
+    excel_day = pd.to_numeric(day[0].fillna(day[1]), errors="coerce")
+    return numeric.fillna(excel_day).astype("float64")
 
 
 def _phase_numeric(series: pd.Series) -> pd.Series:
@@ -167,7 +173,10 @@ def build_transition_dataset(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
 
     if not transitions:
         return pd.DataFrame()
-    return pd.concat(transitions, ignore_index=True)
+    # Remove temporariamente colunas inteiramente vazias em cada transição;
+    # o concat recompõe a união das colunas sem o FutureWarning do pandas.
+    compact = [frame.dropna(axis=1, how="all") for frame in transitions]
+    return pd.concat(compact, ignore_index=True, sort=False)
 
 
 def validate_transition_dataset(df: pd.DataFrame) -> list[str]:
