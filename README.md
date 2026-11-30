@@ -12,6 +12,8 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 - `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
 - `tests/test_data.py`: testes unitários da camada de dados.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
+- `notebooks/`: seis notebooks que apresentam o fluxo exploratório, preparação, modelagem, MLflow, Quality Gate e monitoramento.
+- `pytest.ini`: configuração para descoberta consistente dos testes.
 - `data/README.md`: instruções para armazenar os dados localmente.
 
 ## Preparação do ambiente local
@@ -31,7 +33,7 @@ Execute a preparação:
 
 ```powershell
 python scripts/prepare_data.py
-pytest -q
+python -m pytest -v
 ```
 
 A rotina gera relatórios de qualidade e integridade e a base `data/processed/student_year_transitions.csv`. Os arquivos derivados são locais e estão ignorados pelo Git.
@@ -44,10 +46,14 @@ A unidade analítica é uma transição estudante-ano. O RA é usado somente par
 
 Os dados de origem contêm informações de estudantes. Não publique a planilha, nomes, RA, registros individuais ou saídas que permitam reidentificação. A previsão é apoio à análise e não deve ser usada como diagnóstico ou decisão automática sobre estudantes.
 
+## Fluxo dos notebooks
+
+Consulte `notebooks/README.md` e execute os notebooks de 01 a 06, na ordem proposta. Eles importam as funções de `src/` e não devem duplicar regras de negócio. Os notebooks de modelagem, MLflow, Quality Gate e monitoramento são estruturas iniciais: métricas e decisões só devem ser consideradas válidas depois da execução com os dados locais e revisão dos resultados.
+
 ## Próximas etapas
 
-1. Executar e revisar o diagnóstico e os testes.
-2. Investigar dados ausentes, domínios e mudanças de metodologia por fase/ano.
-3. Implementar baseline e modelos supervisionados com validação temporal.
-4. Integrar experimentos e registro de modelos com MLflow.
-5. Disponibilizar inferência e monitoramento, documentando limites e governança.
+1. Executar novamente preparação e testes após atualizar a branch.
+2. Executar os notebooks 01 e 02 e revisar missingness, domínios e mudanças metodológicas.
+3. Refinar a estratégia de validação e os candidatos no notebook 03.
+4. Registrar experimentos reproduzíveis no MLflow.
+5. Definir limites justificados para Quality Gate, inferência e monitoramento.
