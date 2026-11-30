@@ -48,7 +48,7 @@ def _numeric(series: pd.Series) -> pd.Series:
 def _phase_numeric(series: pd.Series) -> pd.Series:
     """Codifica ALFA como fase 0 e extrai o número das demais fases."""
     text = series.astype("string").str.strip().str.upper()
-    extracted = text.str.extract(r"(\\d+)", expand=False)
+    extracted = text.str.extract(r"(\d+)", expand=False)
     numeric = pd.to_numeric(extracted, errors="coerce")
     return numeric.where(numeric.notna(), text.eq("ALFA").astype(float).where(text.notna()))
 
