@@ -30,11 +30,27 @@ def _norm(value: object) -> str:
 
 
 def _numeric(series: pd.Series) -> pd.Series:
-    """Converte valores numéricos sem transformar texto inválido em zero."""
+    """Converte números e datas Excel anômalas sem imputar valores."""
     if pd.api.types.is_numeric_dtype(series):
         return pd.to_numeric(series, errors="coerce")
+    if pd.api.types.is_datetime64_any_dtype(series):
+        # Algumas idades foram armazenadas no Excel como datas de janeiro/1900.
+        return series.dt.day.where(series.dt.year.eq(1900)).astype("float64")
     cleaned = series.astype("string").str.strip().str.replace(",", ".", regex=False)
-    return pd.to_numeric(cleaned, errors="coerce")
+    numeric = pd.to_numeric(cleaned, errors="coerce")
+    if numeric.notna().any():
+        return numeric
+    parsed = pd.to_datetime(series, errors="coerce")
+    excel_age = parsed.dt.day.where(parsed.dt.year.eq(1900))
+    return excel_age.astype("float64")
+
+
+def _phase_numeric(series: pd.Series) -> pd.Series:
+    """Codifica ALFA como fase 0 e extrai o número das demais fases."""
+    text = series.astype("string").str.strip().str.upper()
+    extracted = text.str.extract(r"(\\d+)", expand=False)
+    numeric = pd.to_numeric(extracted, errors="coerce")
+    return numeric.where(numeric.notna(), text.eq("ALFA").astype(float).where(text.notna()))
 
 
 def _find_ind_e_column(df: pd.DataFrame, year: int) -> str | None:
@@ -137,7 +153,10 @@ def build_transition_dataset(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
         feature_frame["INDE_atual"] = _numeric(current[current_inde]) if current_inde else pd.NA
         for canonical, aliases in ALIASES.items():
             col = _find_column(current, aliases)
-            feature_frame[canonical] = _numeric(current[col]) if col else pd.NA
+            feature_frame[canonical] = (
+                _phase_numeric(current[col]) if canonical == "fase" and col
+                else _numeric(current[col]) if col else pd.NA
+            )
 
         target = future[["RA"]].copy()
         target["INDE_futuro"] = _numeric(future[target_inde])
