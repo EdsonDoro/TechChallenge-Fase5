@@ -44,7 +44,7 @@ def _numeric(series: pd.Series) -> pd.Series:
     # representações explícitas de datas-seriais de janeiro/1900.
     text = series.astype("string").str.strip()
     day = text.str.extract(
-        r"^(?:1900[-/]0?1[-/](\\d{1,2})|0?1[-/](\\d{1,2})[-/]1900)(?:\\s.*)?$",
+        r"^(?:1900[-/]0?1[-/](\d{1,2})|0?1[-/](\d{1,2})[-/]1900)(?:\s.*)?$",
         expand=True,
     )
     excel_day = pd.to_numeric(day[0].fillna(day[1]), errors="coerce")
