@@ -25,4 +25,5 @@ def test_delta_stability_compares_development_periods_and_excludes_final_test():
     total = result[result.fase.eq("TOTAL")].set_index("periodo")
     assert total.loc["treino_2022_2023", "media_delta"] == pytest.approx(-0.2)
     assert total.loc["validacao_2023_2024", "media_delta"] == pytest.approx(0.4)
-    assert result.n.eq(8).sum() == 4
+    assert result.loc[result.fase.eq("TOTAL"), "n"].eq(8).all()
+    assert result.loc[~result.fase.eq("TOTAL"), "n"].eq(4).all()
