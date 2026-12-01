@@ -58,3 +58,10 @@ Ausências são classificadas como `a_investigar`: a contagem isolada não permi
 O script `scripts/audit_features.py` gera cobertura dos candidatos no treino, correlações de Pearson entre variáveis numéricas calculadas exclusivamente em 2022→2023 e experimentos de ablação do Random Forest. A ablação compara o conjunto completo, a retirada do INDE atual, o uso isolado do INDE atual e grupos de indicadores/notas/contexto. O treino é 2022→2023 e a avaliação é 2023→2024; 2024→2025 permanece reservado.
 
 Correlação elevada é sinal de redundância potencial, não justificativa automática para exclusão. A ablação mede contribuição preditiva no período avaliado, não causalidade. A decisão de manter ou retirar variáveis deve considerar desempenho contra o baseline, cobertura, semântica documentada e estabilidade temporal.
+
+
+## Auditoria da nomenclatura das fases
+
+O script `scripts/audit_phase_labels.py` contabiliza os rótulos originais de fase por transição nos períodos de desenvolvimento 2022→2023 e 2023→2024. Ele não converte rótulos numéricos em categorias textuais nem presume que categorias com nomes parecidos sejam equivalentes. O relatório `phase_labels_by_period.csv` apresenta contagem e percentual de cada rótulo por período.
+
+O dicionário registra uma tabela de correspondência específica entre 2024 e 2025. Essa tabela não pode ser usada para interpretar automaticamente os rótulos observados em 2022→2023 ou 2023→2024. Além disso, 2024→2025 continua reservado como teste temporal final e não participa desta auditoria. Até existir documentação de equivalência para os períodos de desenvolvimento, análises por fase entre esses períodos devem ser tratadas como não comparáveis.
