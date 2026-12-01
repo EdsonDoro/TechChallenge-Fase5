@@ -9,8 +9,10 @@ from src.missingness_audit import AUDIT_FEATURES
 def audit_missingness_patterns(df: pd.DataFrame) -> pd.DataFrame:
     """Agrupa registros por assinatura de variáveis ausentes.
 
-    A assinatura descreve apenas o padrão observado; não classifica a causa
-    como estrutural, não aplicável ou falha de coleta.
+    São consideradas apenas variáveis presentes no DataFrame de entrada.
+    Uma coluna inexistente na fonte não é tratada como ausência por registro.
+    A assinatura descreve o padrão observado; não classifica a causa como
+    estrutural, não aplicável ou falha de coleta.
     """
     required = {"ano_referencia", "ano_alvo", "fase"}
     missing = sorted(required - set(df.columns))
@@ -30,14 +32,13 @@ def audit_missingness_patterns(df: pd.DataFrame) -> pd.DataFrame:
             "assinatura_ausencias", "n_registros", "percentual_na_fase",
         ])
 
-    for column in AUDIT_FEATURES:
-        if column not in data:
-            data[column] = float("nan")
+    audit_features = [column for column in AUDIT_FEATURES if column in data.columns]
+    for column in audit_features:
         data[column] = pd.to_numeric(data[column], errors="coerce")
 
     data["assinatura_ausencias"] = data.apply(
         lambda row: " | ".join(
-            column for column in AUDIT_FEATURES if pd.isna(row[column])
+            column for column in audit_features if pd.isna(row[column])
         ) or "SEM_AUSENCIAS_NAS_VARIAVEIS_AUDITADAS",
         axis=1,
     )
