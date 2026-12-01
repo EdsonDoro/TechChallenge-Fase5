@@ -174,3 +174,10 @@ A rotina `scripts/audit_inde_columns.py` lê exclusivamente as abas PEDE2022, PE
 A comparação numérica descreve concordância entre colunas, mas não prova equivalência ou diferença conceitual. Correlação alta não demonstra que duas colunas medem o mesmo construto; diferenças numéricas também não explicam por si só qual coluna é o INDE oficial. A confirmação depende da documentação da fonte PEDE.
 
 A auditoria não altera a seleção atual do INDE nem recalcula transições. O resultado deve ser usado para documentar a pendência semântica antes de congelar o alvo. A aba 2025 permanece fora da leitura e da análise.
+
+
+## 3.7 Auditoria do pareamento longitudinal
+
+A rotina `scripts/audit_transitions.py` verifica, em nível agregado, o pareamento por RA entre 2022→2023 e 2023→2024. Ela reporta registros por aba, RA ausentes e duplicados, identificadores únicos válidos, interseção de estudantes sem duplicidade, colunas INDE selecionadas pela regra operacional, pares com INDE atual/futuro e cobertura de pares completos. Também sinaliza valores de INDE fora do intervalo [0, 10] nos pares completos.
+
+O RA é usado internamente para calcular a interseção, mas não aparece no relatório. Nenhum registro individual é exportado. A rotina lê somente PEDE2022, PEDE2023 e PEDE2024; não abre PEDE2025. Os resultados são um diagnóstico de integridade do pareamento, não uma confirmação da semântica das colunas INDE.
