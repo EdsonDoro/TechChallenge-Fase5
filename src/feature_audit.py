@@ -38,7 +38,12 @@ def audit_feature_candidates(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
         "n_preenchidos_treino": int(train[col].notna().sum()),
         "ausentes_treino_pct": float(train[col].isna().mean() * 100),
         "grupo": next((g for g, cols in FEATURE_GROUPS.items() if col in cols), "outros"),
-        "elegivel": True,
+        "status_cobertura": (
+            "SEM_AUSENCIAS_NO_TREINO"
+            if train[col].notna().all()
+            else "CANDIDATA_COM_AUSENCIAS_REQUER_ANALISE"
+        ),
+        "elegivel": bool(train[col].notna().all()),
     } for col in candidates])
 
     # Coloca INDE_atual primeiro para facilitar a leitura de suas relações
