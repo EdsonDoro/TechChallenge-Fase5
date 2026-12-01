@@ -1,11 +1,18 @@
 """Executa auditoria de candidatos preditores sem acessar o teste final."""
 from pathlib import Path
+import sys
+
+# Permite executar tanto "python -m scripts.audit_features" quanto
+# "python scripts/audit_features.py" a partir de qualquer diretório.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import pandas as pd
 
 from src.data import validate_transition_dataset
 from src.feature_audit import audit_feature_candidates
 
-ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed" / "student_year_transitions.csv"
 OUT = ROOT / "data" / "processed"
 
