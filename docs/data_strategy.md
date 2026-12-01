@@ -76,3 +76,14 @@ Na aba 2023, INDE 23 está totalmente vazio; INDE 22 tem 600 valores e INDE 2023
 Esses resultados reforçam que não se deve tratar automaticamente as colunas como intercambiáveis. Também não permitem concluir, apenas pela estatística, o significado institucional de cada campo. A escolha continua provisória até confirmação na documentação da fonte PEDE. A auditoria não abriu a aba 2025 e não alterou a definição do alvo.
 
 O processamento da auditoria de ablação de features foi configurado para execução sequencial do Random Forest (`n_jobs=1`) para evitar os avisos de propagação de configuração do scikit-learn/joblib observados nos testes. Essa mudança não altera os dados nem a divisão temporal; as métricas devem ser novamente executadas para confirmar o resultado no ambiente local.
+
+
+## Critérios de leitura da cobertura dos preditores
+
+A coluna `elegivel` do relatório de cobertura não deve ser interpretada como aprovação metodológica definitiva. A auditoria agora a utiliza de forma estrita: `True` indica ausência de valores faltantes no conjunto de treino; `False` indica que a variável exige análise de missingness antes de ser considerada para um conjunto final de preditores. Variáveis com ausências continuam listadas como candidatas e podem aparecer nos experimentos exploratórios de ablação, mas isso não significa que estejam aprovadas para uso.
+
+Na execução com 570 transições de treino, Inglês tinha 154 valores preenchidos (27,02%) e 416 ausentes (72,98%). Portanto, não deve ser tratado como elegível sem ressalvas. Além da alta ausência, a auditoria anterior identificou ausência estrutural por fase em parte da base. Não imputar automaticamente nem excluir registros sem primeiro classificar a causa da ausência.
+
+## Cobertura do pareamento
+
+A auditoria longitudinal passou a informar também quantos estudantes únicos de cada ano não encontraram correspondência no outro ano e a taxa de pareamento em relação a cada coorte. Essas taxas descrevem a interseção de RAs únicos válidos, não a cobertura de INDE. A cobertura do par INDE é reportada separadamente. Um estudante pode estar pareado entre anos e ainda assim não ter INDE preenchido em uma das duas abas.
