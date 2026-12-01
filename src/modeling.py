@@ -140,7 +140,7 @@ def evaluate_feature_sets(
     INDE atual numéricos.
     """
     train, validation, _reserved_test = temporal_partitions(df)
-    selected = list(restricted_features or RESTRICTED_FEATURES)
+    selected = list(RESTRICTED_FEATURES if restricted_features is None else restricted_features)
     if not selected:
         raise ValueError("A lista de preditores restritos não pode ser vazia.")
     forbidden = sorted(set(selected) & FORBIDDEN_MODEL_FEATURES)
