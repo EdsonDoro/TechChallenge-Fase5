@@ -12,6 +12,7 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 - `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
 - `tests/test_data.py`: testes unitários da camada de dados.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
+- `docs/data_dictionary.md`: dicionário conceitual, evidências da auditoria e regras de preparação.
 - `notebooks/`: seis notebooks que apresentam o fluxo exploratório, preparação, modelagem, MLflow, Quality Gate e monitoramento.
 - `pytest.ini`: configuração para descoberta consistente dos testes.
 - `data/README.md`: instruções para armazenar os dados localmente.
