@@ -44,3 +44,10 @@ A disponibilidade varia por fase e ano. Ausência pode significar não aplicabil
 A base longitudinal e os primeiros modelos servem para exploração e prototipagem controlada, não para uso em produção. Permanecem pendentes: confirmação documental das colunas INDE, esclarecimento dos valores acima de 10, ausência de ITP/OE e classificação das ausências por fase.
 
 Consulte também o [Dicionário de dados e decisões de preparação](data_dictionary.md), com definições, evidências e regras operacionais.
+
+
+## Investigação de ausências e valores extremos
+
+O script `scripts/analyze_missingness_outliers.py` gera três relatórios: ausências por variável/período/fase, limites robustos pelo intervalo interquartil (IQR) e ocorrências que ultrapassam esses limites. Os limites são estimados exclusivamente em 2022→2023 e aplicados tanto ao treino quanto à validação 2023→2024. O teste 2024→2025 não participa dos cálculos.
+
+Ausências são classificadas como `a_investigar`: a contagem isolada não permite distinguir não aplicabilidade estrutural de falha de coleta. Não preencher ausências com zero. Valores extremos e indicadores acima de 10 são reportados, sem remoção, winsorização ou correção automática. Os limites IQR são sinalizadores exploratórios, não regras de validade substantiva.
