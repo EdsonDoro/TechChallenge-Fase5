@@ -118,3 +118,109 @@ def train_and_evaluate(df: pd.DataFrame) -> pd.DataFrame:
         rows.append({"modelo": name, **_metrics(y_valid, predictions)})
 
     return pd.DataFrame(rows)
+
+
+
+RESTRICTED_FEATURES = ["INDE_atual", "IAA", "IAN", "idade", "ano_ingresso"]
+FORBIDDEN_MODEL_FEATURES = {
+    "RA", "Nome", "INDE_futuro", "variacao_INDE", "ano_referencia", "ano_alvo"
+}
+
+
+def evaluate_feature_sets(
+    df: pd.DataFrame,
+    restricted_features: list[str] | None = None,
+) -> pd.DataFrame:
+    """Compara persistência, RF completo, RF restrito e Ridge restrito.
+
+    Treina exclusivamente em 2022→2023 e valida em 2023→2024.
+    2024→2025 é separado pela partição temporal, mas não é inspecionado
+    para seleção, ajuste, métricas ou construção dos conjuntos de features.
+    Todos os métodos são avaliados na mesma coorte de validação com alvo e
+    INDE atual numéricos.
+    """
+    train, validation, _reserved_test = temporal_partitions(df)
+    selected = list(restricted_features or RESTRICTED_FEATURES)
+    if not selected:
+        raise ValueError("A lista de preditores restritos não pode ser vazia.")
+    forbidden = sorted(set(selected) & FORBIDDEN_MODEL_FEATURES)
+    if forbidden:
+        raise ValueError(f"Variáveis proibidas como preditoras: {forbidden}")
+
+    missing = sorted(set(selected) - set(train.columns))
+    if missing:
+        raise ValueError(f"Preditores restritos ausentes no treino: {missing}")
+
+    numeric = [c for c in feature_columns(train) if c not in FORBIDDEN_MODEL_FEATURES]
+    categorical = [
+        c for c in categorical_feature_columns(train)
+        if c not in FORBIDDEN_MODEL_FEATURES
+    ]
+    full_features = numeric + categorical
+    if not full_features:
+        raise ValueError("Nenhuma variável candidata disponível no treino.")
+
+    non_numeric = [
+        c for c in selected
+        if not pd.to_numeric(train[c], errors="coerce").notna().any()
+    ]
+    if non_numeric:
+        raise ValueError(f"Preditores restritos sem valores numéricos no treino: {non_numeric}")
+
+    train = train.copy()
+    validation = validation.copy()
+    y_train = pd.to_numeric(train["INDE_futuro"], errors="coerce")
+    train = train.loc[y_train.notna()].copy()
+    y_train = y_train.loc[y_train.notna()]
+    y_valid = pd.to_numeric(validation["INDE_futuro"], errors="coerce")
+    inde_current = pd.to_numeric(validation["INDE_atual"], errors="coerce")
+    common = y_valid.notna() & inde_current.notna()
+    validation = validation.loc[common].copy()
+    y_valid = y_valid.loc[common]
+    baseline = inde_current.loc[common]
+    if train.empty or validation.empty:
+        raise ValueError("Sem registros suficientes para treino ou validação.")
+
+    def add_row(name: str, variables: list[str], predictions) -> dict:
+        return {
+            "experimento": name,
+            "variaveis": ", ".join(variables),
+            "n_variaveis": len(variables),
+            "n_treino": int(len(train)),
+            "n_validacao": int(len(validation)),
+            "mae_validacao": float(mean_absolute_error(y_valid, predictions)),
+            "rmse_validacao": float(mean_squared_error(y_valid, predictions) ** 0.5),
+            "origem_treino": "2022_2023",
+            "origem_validacao": "2023_2024",
+        }
+
+    rows = [add_row("baseline_persistencia", ["INDE_atual"], baseline)]
+    rf_params = dict(n_estimators=300, min_samples_leaf=3, random_state=42, n_jobs=1)
+
+    full_pipeline = _build_pipeline(
+        numeric, categorical, RandomForestRegressor(**rf_params)
+    )
+    full_pipeline.fit(train[full_features], y_train)
+    rows.append(add_row(
+        "random_forest_completo", full_features,
+        full_pipeline.predict(validation[full_features]),
+    ))
+
+    restricted_numeric = [c for c in selected if c in numeric]
+    restricted_categorical = [c for c in selected if c in categorical]
+    if len(restricted_numeric) + len(restricted_categorical) != len(selected):
+        raise ValueError(
+            "Todos os preditores restritos devem estar reconhecidos como numéricos "
+            "ou categóricos pela camada de dados."
+        )
+    for name, estimator in [
+        ("random_forest_restrito", RandomForestRegressor(**rf_params)),
+        ("ridge_restrito", Ridge(alpha=1.0)),
+    ]:
+        pipeline = _build_pipeline(restricted_numeric, restricted_categorical, estimator)
+        pipeline.fit(train[selected], y_train)
+        rows.append(add_row(
+            name, selected, pipeline.predict(validation[selected])
+        ))
+
+    return pd.DataFrame(rows)
