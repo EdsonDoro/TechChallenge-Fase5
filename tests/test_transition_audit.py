@@ -26,9 +26,10 @@ def test_transition_audit_counts_unique_matches_and_complete_inde_pairs():
     assert first["ra_duplicados_referencia"] == 1
     assert first["ra_ausentes_referencia"] == 1
     assert first["ra_pareados_unicos"] == 2
-    assert first["ra_sem_pareamento_referencia"] == 1
-    assert first["ra_sem_pareamento_alvo"] == 1
-    assert first["pareamento_pct_referencia"] == 50.0
+    # C é excluído por duplicidade na referência; A e B são os únicos IDs válidos pareados.
+    assert first["ra_sem_pareamento_referencia"] == 0
+    assert first["ra_sem_pareamento_alvo"] == 2
+    assert first["pareamento_pct_referencia"] == 100.0
     assert first["pareamento_pct_alvo"] == 50.0
     assert first["pares_completos_inde"] == 1
     assert first["cobertura_par_inde_pct"] == 50.0
