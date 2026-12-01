@@ -94,3 +94,22 @@ A auditoria longitudinal passou a informar também quantos estudantes únicos de
 O script `scripts/audit_predictors_by_phase.py` gera `predictor_coverage_by_phase.csv`, com contagem de registros, preenchimento, percentual de ausência e estatísticas descritivas (média, desvio-padrão, mediana e percentis 10 e 90) de cada preditor numérico por rótulo original de fase. Os resultados são calculados separadamente para 2022→2023 e 2023→2024. Não há comparação direta entre fases de períodos diferentes nem inferência de equivalência entre rótulos.
 
 A auditoria inclui variáveis sem valores observados em determinada fase, para tornar explícita a cobertura nula. Os resultados descrevem disponibilidade e distribuição; não demonstram estabilidade metodológica, qualidade de medição ou relação causal. Fases com poucos registros exigem cautela na leitura das estatísticas. O período 2024→2025 é excluído integralmente e não participa da geração do relatório.
+
+
+## Matriz de elegibilidade dos preditores
+
+O script `scripts/build_predictor_eligibility.py` gera dois relatórios agregados a partir da auditoria de cobertura por fase:
+
+- `predictor_eligibility_summary.csv`: resumo por variável e período, com quantidade de registros, preenchimentos, ausências, cobertura total, fases com cobertura nula ou parcial e menor cobertura observada em uma fase.
+- `predictor_eligibility_by_phase.csv`: detalhe por variável, período e rótulo original da fase, incluindo cobertura, classificação do grupo e sinalização de amostras pequenas.
+
+A classificação é deliberadamente conservadora e descritiva:
+
+- `DISPONIVEL_GERAL`: cobertura completa em todos os grupos dos dois períodos de desenvolvimento.
+- `DISPONIVEL_COM_RESTRICOES`: existe cobertura, mas há ausência parcial ou total em algum grupo.
+- `INDISPONIVEL_NO_PERIODO`: pelo menos um período tem cobertura nula para a variável.
+- `INVESTIGAR`: não há registros para a variável em um dos períodos, impedindo a classificação comparável.
+
+Grupos com menos de 15 registros são sinalizados como `PEQUENA`; não são removidos automaticamente. O número 15 é apenas um alerta operacional de tamanho amostral, não um limite estatístico de validade. Os rótulos de fase permanecem separados por período, sem equivalência presumida.
+
+A matriz não aprova conceitualmente uma variável, não identifica a causa das ausências e não determina imputação ou exclusão. A decisão final deve considerar documentação da fonte, aplicabilidade do indicador, estabilidade temporal e desempenho contra o baseline. Os períodos analisados são exclusivamente 2022→2023 e 2023→2024; 2024→2025 permanece reservado como holdout e não é lido pela rotina.
