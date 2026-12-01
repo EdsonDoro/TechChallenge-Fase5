@@ -128,3 +128,20 @@ Há relações de uma fase para duas fases e uma exceção de turma; não fazer 
 - Validar equivalência das fases e comparabilidade dos indicadores.
 
 Até resolver essas pendências, a base serve para exploração e prototipagem controlada, não como conjunto final validado para produção.
+
+
+## 3.5 Assinaturas conjuntas e matriz descritiva por fase
+
+A rotina `scripts/audit_missingness_patterns.py` agrupa registros por assinatura conjunta de variáveis ausentes. A rotina considera somente colunas efetivamente presentes na base de entrada: uma coluna inexistente não é convertida artificialmente em ausência para todos os registros. A auditoria cobre 2022→2023 e 2023→2024; 2024→2025 permanece reservado.
+
+Resultados observados na execução local:
+
+- **2022→2023:** IPP está ausente em todos os registros de todas as fases observadas. Inglês também está ausente em 100% das fases 0, 1, 2, 6 e 7; nas fases 3, 4 e 5 aparecem dois padrões, com inglês presente na maioria e ausente em uma pequena parcela.
+- **2023→2024:** Inglês está ausente em 100% dos registros de ALFA, FASE 1 e FASE 2. As FASES 3, 4, 5 e 6 não apresentam ausência nas variáveis auditadas, exceto ITP e OE, que não estão disponíveis na base de transições. Na FASE 4, três registros têm INDE_atual e IPS ausentes simultaneamente; os outros 64 não apresentam ausência nas variáveis auditadas.
+- **2023→2024, FASE 7:** os 11 registros compartilham a mesma assinatura: INDE_atual, IDA, IEG, IPP, IPV, matemática, português e inglês ausentes. IAN, IAA, IPS, idade e ano_ingresso estão presentes.
+
+Essas assinaturas são descritivas. Não demonstram se a ausência é estrutural, não aplicável ou falha de coleta, nem justificam imputação, exclusão de fase ou substituição de indicador.
+
+A rotina `scripts/build_methodology_matrix.py`, implementada em `src/methodology_matrix.py`, gera `data/processed/methodology_matrix_by_phase.csv`. Para cada período e rótulo original de fase, a matriz reúne quantidade de registros, cobertura de INDE_atual, INDE_futuro e do par completo, além das variáveis 100% ausentes, parcialmente preenchidas ou 100% preenchidas. A situação de cobertura do alvo é classificada como `SEM_PARES_INDE`, `COBERTURA_PARCIAL` ou `COBERTURA_COMPLETA`.
+
+A matriz não é uma aprovação automática para modelagem: não confirma a fórmula aplicável a cada fase, a semântica das colunas INDE ou a equivalência entre rótulos de anos diferentes. Em particular, a FASE 7 de 2023→2024 não possui INDE_atual nos 11 registros, portanto não oferece pares completos para avaliar a persistência nessa fase. A decisão sobre seu uso depende de esclarecimento metodológico com a fonte. Nenhuma dessas rotinas analisa o holdout 2024→2025.
