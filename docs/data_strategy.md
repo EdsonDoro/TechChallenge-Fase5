@@ -10,24 +10,37 @@ Uma linha representa um estudante identificado pelo RA em uma transição de ano
 
 ## Alvo
 
-`INDE_futuro`: INDE registrado na aba do ano seguinte. O conjunto de features é extraído exclusivamente da aba do ano de referência.
+`INDE_futuro`: INDE registrado na aba do ano seguinte. As features são extraídas exclusivamente da aba do ano de referência.
+
+A seleção atual prioriza a coluna INDE cujo nome contém o ano da aba e que possui valores preenchidos. A auditoria encontrou colunas históricas com valores diferentes das colunas do ano correspondente. A regra é provisória: confirmar a semântica com a documentação oficial antes de congelar o alvo.
 
 ## Preditores candidatos
 
-Indicadores disponíveis no ano de referência (IAN, IDA, IEG, IAA, IPS, IPP, IPV, ITP, OE), INDE atual, idade, fase, ano de ingresso e notas de Matemática, Português e Inglês quando disponíveis. Campos ausentes permanecem ausentes; não são preenchidos com zero nesta etapa.
+- Indicadores disponíveis no ano de referência: IAN, IDA, IEG, IAA, IPS, IPP e IPV.
+- ITP e OE fazem parte da metodologia específica da Fase 11, mas não foram encontrados como colunas nas quatro abas. Não substituir por IPP ou IPV.
+- INDE atual, idade, fase, ano de ingresso e notas de Matemática, Português e Inglês podem ser avaliados como candidatos.
+- Campos ausentes permanecem nulos nesta etapa; não preencher com zero.
+- Preservar o rótulo original da fase. A codificação numérica simples não resolve as mudanças de estrutura entre anos.
 
 Nome, RA, recomendações, avaliadores, destaques e pedra/conceito são excluídos dos preditores. Variáveis do ano futuro não entram no conjunto de entrada.
 
 ## Cuidados metodológicos
 
-- A estrutura das fases foi alterada em 2025; comparações entre anos precisam considerar a tabela de equivalência PEDE 2024 × 2025.
-- A Fase 11 (Casa Mágica) tem metodologia própria: ITP e OE substituem IPP e IPV, e IAN não compõe o INDE dessa fase.
-- O documento PEDE descreve fórmulas de composição do INDE. Prever o INDE do mesmo ano a partir dos indicadores daquele ano seria reconstruir uma fórmula, não uma previsão.
-- A modelagem deve comparar um baseline (por exemplo, INDE atual como previsão do próximo ano) com modelos supervisionados.
-- A avaliação deve respeitar o tempo. A transição 2024 → 2025 deve permanecer como teste final, sem participar do ajuste de hiperparâmetros.
-- Há dependência entre observações do mesmo estudante em anos diferentes. A avaliação deve explicitar essa limitação e incluir análise complementar agrupada por RA quando viável.
-- Não interpretar a previsão como diagnóstico individual nem como decisão automática. Uso deve ser de apoio, com revisão humana.
+- A estrutura das fases mudou em 2025; comparações precisam considerar a tabela de equivalência PEDE 2024 × 2025.
+- A Fase 11 (Casa Mágica) tem metodologia própria: ITP e OE substituem IPP e IPV, e IAN não compõe o INDE. A planilha analisada não contém colunas ITP/OE; registrar como limitação da fonte.
+- As fórmulas de composição do INDE tornam inadequado prever o INDE de um ano usando indicadores daquele mesmo ano: isso seria reconstrução da fórmula e vazamento.
+- A auditoria encontrou IPV=10,010 em 26 registros de 2023 e IAA=10,002 em 122 registros de 2024. Preservar e investigar, sem correção automática.
+- A comparação das colunas INDE encontrou diferenças em todos os pares com sobreposição. A escolha do alvo por ano é provisória até confirmação documental.
+- Comparar baseline de persistência (INDE atual como previsão do próximo ano) com modelos supervisionados.
+- Reservar 2024 → 2025 como teste temporal final, sem ajuste de hiperparâmetros nesse período.
+- Explicitar a dependência entre observações do mesmo estudante e, quando viável, fazer análise complementar agrupada por RA. RA nunca entra no modelo.
+- Imputação, codificação e seleção devem ser ajustadas dentro do pipeline, somente nos dados de treino.
+- A previsão é apoio à análise, não diagnóstico nem decisão automática; requer revisão humana.
 
 ## Limitações conhecidas
 
-Os indicadores e sua disponibilidade variam por fase e ano. A ausência de um indicador pode significar que ele não se aplica àquela fase, e não necessariamente falha de coleta. A análise de missingness precisa distinguir essas situações antes da imputação.
+A disponibilidade varia por fase e ano. Ausência pode significar não aplicabilidade ou falha de coleta. A classificação de missingness deve preceder imputação.
+
+A base longitudinal serve para exploração e prototipagem controlada, mas ainda não é um conjunto final validado para produção enquanto estiverem pendentes: confirmação documental das colunas INDE, esclarecimento dos valores acima de 10, ausência de ITP/OE e classificação das ausências por fase.
+
+Consulte também o [Dicionário de dados e decisões de preparação](data_dictionary.md), com definições, evidências e regras operacionais.
