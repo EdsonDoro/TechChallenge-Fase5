@@ -124,3 +124,19 @@ O conjunto restrito inicial é `INDE_atual`, `IAA`, `IAN`, `idade` e `ano_ingres
 Todos os métodos são avaliados na mesma coorte de validação com alvo futuro e INDE atual numéricos. O pré-processamento é ajustado dentro do pipeline usando apenas o treino 2022→2023. O relatório registra variáveis, quantidade de preditores, tamanhos das amostras e MAE/RMSE. O resultado é comparativo e exploratório: não transforma a lista restrita em seleção definitiva nem substitui a análise de cobertura, semântica e estabilidade.
 
 O período 2024→2025 permanece exclusivamente reservado como holdout. A rotina o separa para verificar a presença das partições, mas não utiliza seus valores em métricas, seleção, treinamento ou ajuste.
+
+
+### Resultado observado do experimento restrito
+
+Na execução local reportada, o treino teve 570 transições em 2022→2023. A validação continha 692 linhas, das quais 678 tinham alvo futuro e INDE atual numéricos e foram usadas igualmente por todos os métodos. O holdout 2024→2025 continha 621 linhas e permaneceu reservado.
+
+| Experimento | Preditores | MAE | RMSE |
+|---|---:|---:|---:|
+| Baseline de persistência | INDE_atual | **0,6360** | 0,8210 |
+| Random Forest completo | 13 | 0,6430 | **0,8137** |
+| Random Forest restrito | 5 | 0,6709 | 0,8559 |
+| Ridge restrito | 5 | 0,6562 | 0,8440 |
+
+O conjunto restrito não superou o baseline em nenhuma das duas métricas. O Random Forest completo apresentou RMSE ligeiramente menor, mas MAE maior que a persistência. Portanto, com o critério principal de MAE e os resultados desta validação, a persistência permanece como referência preferível; não há evidência suficiente para promover os modelos supervisionados como substitutos. A pequena vantagem de RMSE do Random Forest completo deve ser tratada como resultado secundário, não como ganho geral.
+
+Este resultado não autoriza ajuste com base em 2024→2025. Qualquer nova hipótese deve continuar sendo avaliada apenas em 2023→2024, com justificativa metodológica prévia e comparação no mesmo conjunto de estudantes.
