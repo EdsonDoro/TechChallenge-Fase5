@@ -49,16 +49,33 @@ Não prever o INDE de um ano usando indicadores daquele mesmo ano: isso reconstr
 
 ### 3.1 Seleção e comparação do INDE
 
-A regra atual seleciona INDE 22 (2022), INDE 2023 (2023), INDE 2024 (2024) e INDE 2025 (2025), com cobertura de 100%, 91,81%, 91,18% e 100%, respectivamente.
+A auditoria executada em 2026-12-01 leu somente as abas PEDE2022, PEDE2023 e PEDE2024. A regra operacional atual selecionou INDE 22 (2022), INDE 2023 (2023) e INDE 2024 (2024), respectivamente.
 
-| Aba | Par comparado | Pares preenchidos | Iguais | Diferentes |
-|---|---|---:|---:|---:|
-| 2023 | INDE 2023 × INDE 22 | 570 | 0 | 570 |
-| 2024 | INDE 2024 × INDE 23 | 678 | 0 | 678 |
-| 2025 | INDE 2025 × INDE 24 | 754 | 0 | 754 |
+| Aba | Coluna | Preenchidos / registros | Cobertura | Selecionada |
+|---|---|---:|---:|---|
+| 2022 | INDE 22 | 860 / 860 | 100,00% | Sim |
+| 2023 | INDE 2023 | 931 / 1.014 | 91,81% | Sim |
+| 2023 | INDE 22 | 600 / 1.014 | 59,17% | Não |
+| 2023 | INDE 23 | 0 / 1.014 | 0,00% | Não |
+| 2024 | INDE 2024 | 1.054 / 1.156 | 91,18% | Sim |
+| 2024 | INDE 22 | 472 / 1.156 | 40,83% | Não |
+| 2024 | INDE 23 | 690 / 1.156 | 59,69% | Não |
 
-A regra é operacional, baseada em nome e disponibilidade, não comprovação documental da semântica. Confirmar com a documentação oficial antes de congelar o alvo.
+Comparações pareadas entre colunas da mesma aba:
 
+| Aba | Par | Pares | Iguais | Diferentes | Diferença absoluta média | Correlação |
+|---|---|---:|---:|---:|---:|---:|
+| 2023 | INDE 2023 × INDE 22 | 570 | 0 | 570 | 0,5670 | 0,6550 |
+| 2024 | INDE 2024 × INDE 22 | 445 | 0 | 445 | 0,6919 | 0,5659 |
+| 2024 | INDE 2024 × INDE 23 | 678 | 0 | 678 | 0,6360 | 0,6448 |
+| 2024 | INDE 22 × INDE 23 | 443 | 0 | 443 | 0,5642 | 0,6189 |
+
+Na aba 2023, INDE 23 está totalmente vazio e não participa de comparações. A coluna selecionada pela regra atual é INDE 2023. Na aba 2024, INDE 2024 é selecionada, embora existam colunas históricas com cobertura parcial.
+
+As colunas selecionadas não são idênticas às colunas históricas nas linhas comparáveis. As correlações são moderadas e não estabelecem equivalência conceitual. A seleção por nome/ano e disponibilidade continua sendo uma regra operacional, não uma confirmação documental de qual campo representa o INDE oficial para cada finalidade. Não reinterpretar os campos históricos como INDE atual ou futuro sem documentação da fonte.
+
+A aba 2025 não foi aberta nesta auditoria; seus valores não são atualizados aqui. O relatório não exporta RA ou nomes.
+ 
 ### 3.2 Valores fora do intervalo esperado
 
 - 2023: 26 registros de IPV com valor 10,010.
