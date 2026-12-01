@@ -105,7 +105,7 @@ def audit_feature_candidates(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
         pipeline = _build_pipeline(
             nums, cats,
             RandomForestRegressor(
-                n_estimators=200, min_samples_leaf=3, random_state=42, n_jobs=-1
+                n_estimators=200, min_samples_leaf=3, random_state=42, n_jobs=1
             ),
         )
         pipeline.fit(train[selected], y_train)
