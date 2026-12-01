@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.phase_audit import audit_phase_labels
 
@@ -25,8 +26,8 @@ def test_phase_audit_reports_period_percentages():
     result = audit_phase_labels(data).set_index("rotulo_fase_original")
 
     assert result.loc["0", "n"] == 2
-    assert result.loc["0", "percentual_no_periodo"] == 200 / 3
-    assert result.loc["1", "percentual_no_periodo"] == 100 / 3
+    assert result.loc["0", "percentual_no_periodo"] == pytest.approx(200 / 3)
+    assert result.loc["1", "percentual_no_periodo"] == pytest.approx(100 / 3)
 
 
 def test_phase_audit_requires_phase_and_period_columns():
