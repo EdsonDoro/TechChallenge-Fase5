@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.delta_stability import summarize_delta_shift
 
@@ -22,6 +23,6 @@ def test_delta_stability_compares_development_periods_and_excludes_final_test():
     result = summarize_delta_shift(_data())
     assert set(result.periodo) == {"treino_2022_2023", "validacao_2023_2024"}
     total = result[result.fase.eq("TOTAL")].set_index("periodo")
-    assert total.loc["treino_2022_2023", "media_delta"] == -0.2
-    assert total.loc["validacao_2023_2024", "media_delta"] == 0.4
+    assert total.loc["treino_2022_2023", "media_delta"] == pytest.approx(-0.2)
+    assert total.loc["validacao_2023_2024", "media_delta"] == pytest.approx(0.4)
     assert result.n.eq(8).sum() == 4
