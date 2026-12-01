@@ -28,7 +28,7 @@ ALIASES = {
 
 
 def _norm(value: object) -> str:
-    return re.sub(r"\\s+", " ", str(value).strip()).casefold()
+    return re.sub(r"\s+", " ", str(value).strip()).casefold()
 
 
 def _numeric(series: pd.Series) -> pd.Series:
@@ -41,7 +41,7 @@ def _numeric(series: pd.Series) -> pd.Series:
     numeric = pd.to_numeric(cleaned, errors="coerce")
     text = series.astype("string").str.strip()
     day = text.str.extract(
-        r"^(?:1900[-/]0?1[-/](\\d{1,2})|0?1[-/](\\d{1,2})[-/]1900)(?:\\s.*)?$",
+        r"^(?:1900[-/]0?1[-/](\d{1,2})|0?1[-/](\d{1,2})[-/]1900)(?:\s.*)?$",
         expand=True,
     )
     excel_day = pd.to_numeric(day[0].fillna(day[1]), errors="coerce")
