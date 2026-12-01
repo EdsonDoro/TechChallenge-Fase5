@@ -11,9 +11,13 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 - `src/data.py`: leitura, padronização, diagnóstico e pareamento longitudinal.
 - `src/phase_audit.py`: auditoria de rótulos e cobertura do par INDE por fase.
 - `src/missingness_audit.py`: perfil agregado de ausências por período, fase e variável.
+- `src/missingness_patterns.py`: assinaturas conjuntas de ausência por fase.
+- `src/methodology_matrix.py`: matriz descritiva de cobertura do INDE e disponibilidade das variáveis por fase.
 - `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
 - `scripts/audit_phase_labels.py`: auditoria dos rótulos e cobertura de INDE.
 - `scripts/audit_missingness.py`: geração do perfil de ausências por fase.
+- `scripts/audit_missingness_patterns.py`: geração das assinaturas conjuntas de ausência.
+- `scripts/build_methodology_matrix.py`: geração da matriz descritiva por fase.
 - `tests/`: testes unitários das camadas de dados e auditoria.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
 - `docs/data_dictionary.md`: dicionário conceitual, evidências da auditoria e regras de preparação.
@@ -41,9 +45,11 @@ python scripts/prepare_data.py
 python -m pytest -v
 python scripts/audit_phase_labels.py
 python scripts/audit_missingness.py
+python scripts/audit_missingness_patterns.py
+python scripts/build_methodology_matrix.py
 ```
 
-As auditorias geram `data/processed/phase_labels_by_period.csv` e `data/processed/missingness_by_phase.csv`. Os relatórios são agregados, não incluem RA ou nomes e excluem 2024 → 2025, reservado como teste temporal final.
+Os relatórios são agregados, não incluem RA ou nomes e excluem 2024 → 2025, reservado como teste temporal final. A matriz classifica apenas a cobertura observada do par INDE e a disponibilidade das variáveis; não confirma equivalência entre fases, aplicabilidade dos indicadores ou semântica das colunas INDE.
 
 ## Estratégia inicial de avaliação
 
@@ -59,7 +65,8 @@ Consulte `notebooks/README.md` e execute os notebooks de 01 a 06, na ordem propo
 
 ## Próximas etapas
 
-1. Executar as auditorias de qualidade e revisar missingness, domínios e mudanças metodológicas.
-2. Refinar a estratégia de validação e os candidatos no notebook 03.
-3. Registrar experimentos reproduzíveis no MLflow.
-4. Definir limites justificados para Quality Gate, inferência e monitoramento.
+1. Confirmar a semântica das colunas INDE e classificar a natureza das ausências.
+2. Avaliar a comparabilidade metodológica das fases sem inferir equivalências apenas pelos rótulos.
+3. Refinar a estratégia de validação e os candidatos no notebook 03.
+4. Registrar experimentos reproduzíveis no MLflow.
+5. Definir limites justificados para Quality Gate, inferência e monitoramento.
