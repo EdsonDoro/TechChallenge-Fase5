@@ -65,3 +65,14 @@ Correlação elevada é sinal de redundância potencial, não justificativa auto
 O script `scripts/audit_phase_labels.py` contabiliza os rótulos originais de fase por transição nos períodos de desenvolvimento 2022→2023 e 2023→2024. Ele não converte rótulos numéricos em categorias textuais nem presume que categorias com nomes parecidos sejam equivalentes. O relatório `phase_labels_by_period.csv` apresenta contagem e percentual de cada rótulo por período.
 
 O dicionário registra uma tabela de correspondência específica entre 2024 e 2025. Essa tabela não pode ser usada para interpretar automaticamente os rótulos observados em 2022→2023 ou 2023→2024. Além disso, 2024→2025 continua reservado como teste temporal final e não participa desta auditoria. Até existir documentação de equivalência para os períodos de desenvolvimento, análises por fase entre esses períodos devem ser tratadas como não comparáveis.
+
+
+## Auditoria da seleção e semântica das colunas INDE
+
+A rotina `scripts/audit_inde_columns.py` foi executada somente nas abas PEDE2022, PEDE2023 e PEDE2024. Ela identificou INDE 22 como coluna selecionada em 2022, INDE 2023 em 2023 e INDE 2024 em 2024, pela regra operacional baseada no ano presente no nome e em valores numéricos disponíveis.
+
+Na aba 2023, INDE 23 está totalmente vazio; INDE 22 tem 600 valores e INDE 2023 tem 931. Na aba 2024, INDE 22 tem 472 valores, INDE 23 tem 690 e INDE 2024 tem 1.054. Nas comparações pareadas das colunas disponíveis, nenhum par apresentou igualdade exata em todas as linhas comparáveis. As correlações entre colunas históricas e selecionadas variaram aproximadamente de 0,57 a 0,66.
+
+Esses resultados reforçam que não se deve tratar automaticamente as colunas como intercambiáveis. Também não permitem concluir, apenas pela estatística, o significado institucional de cada campo. A escolha continua provisória até confirmação na documentação da fonte PEDE. A auditoria não abriu a aba 2025 e não alterou a definição do alvo.
+
+O processamento da auditoria de ablação de features foi configurado para execução sequencial do Random Forest (`n_jobs=1`) para evitar os avisos de propagação de configuração do scikit-learn/joblib observados nos testes. Essa mudança não altera os dados nem a divisão temporal; as métricas devem ser novamente executadas para confirmar o resultado no ambiente local.
