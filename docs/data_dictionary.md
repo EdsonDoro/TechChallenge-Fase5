@@ -145,3 +145,15 @@ Essas assinaturas são descritivas. Não demonstram se a ausência é estrutural
 A rotina `scripts/build_methodology_matrix.py`, implementada em `src/methodology_matrix.py`, gera `data/processed/methodology_matrix_by_phase.csv`. Para cada período e rótulo original de fase, a matriz reúne quantidade de registros, cobertura de INDE_atual, INDE_futuro e do par completo, além das variáveis 100% ausentes, parcialmente preenchidas ou 100% preenchidas. A situação de cobertura do alvo é classificada como `SEM_PARES_INDE`, `COBERTURA_PARCIAL` ou `COBERTURA_COMPLETA`.
 
 A matriz não é uma aprovação automática para modelagem: não confirma a fórmula aplicável a cada fase, a semântica das colunas INDE ou a equivalência entre rótulos de anos diferentes. Em particular, a FASE 7 de 2023→2024 não possui INDE_atual nos 11 registros, portanto não oferece pares completos para avaliar a persistência nessa fase. A decisão sobre seu uso depende de esclarecimento metodológico com a fonte. Nenhuma dessas rotinas analisa o holdout 2024→2025.
+
+
+## 3.6 Auditoria específica das colunas INDE
+
+A rotina `scripts/audit_inde_columns.py` lê exclusivamente as abas PEDE2022, PEDE2023 e PEDE2024. Ela não abre a aba PEDE2025. São gerados dois relatórios:
+
+- `inde_columns_audit.csv`: lista cada coluna cujo nome contém INDE, com preenchimento, cobertura, valores únicos, mínimo, máximo, média, mediana e desvio-padrão. Também identifica qual coluna seria selecionada pela regra operacional atual.
+- `inde_semantics_comparison.csv`: compara, dentro de cada aba, todas as combinações de colunas INDE, usando somente linhas em que ambas possuem valores. Registra pares comparáveis, igualdade exata, diferenças, diferença média, diferença absoluta média e correlação.
+
+A comparação numérica descreve concordância entre colunas, mas não prova equivalência ou diferença conceitual. Correlação alta não demonstra que duas colunas medem o mesmo construto; diferenças numéricas também não explicam por si só qual coluna é o INDE oficial. A confirmação depende da documentação da fonte PEDE.
+
+A auditoria não altera a seleção atual do INDE nem recalcula transições. O resultado deve ser usado para documentar a pendência semântica antes de congelar o alvo. A aba 2025 permanece fora da leitura e da análise.
