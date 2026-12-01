@@ -9,7 +9,8 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 ## Estrutura atual
 
 - `src/data.py`: leitura, padronização, diagnóstico e pareamento longitudinal.
-- `src/phase_audit.py`: auditoria de rótulos e cobertura do par INDE por fase.
+- `src/phase_audit.py`: auditoria da nomenclatura e cobertura do INDE por fase.
+- `src/feature_phase_audit.py`: cobertura e distribuição agregada dos preditores por fase, preservando rótulos originais e separando períodos.
 - `src/missingness_audit.py`: perfil agregado de ausências por período, fase e variável.
 - `src/missingness_patterns.py`: assinaturas conjuntas de ausência por fase.
 - `src/methodology_matrix.py`: matriz descritiva de cobertura do INDE e disponibilidade das variáveis por fase.
@@ -17,6 +18,7 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 - `src/transition_audit.py`: auditoria agregada do pareamento longitudinal e cobertura do par INDE nos períodos de desenvolvimento.
 - `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
 - `scripts/audit_phase_labels.py`: auditoria dos rótulos e cobertura de INDE.
+- `scripts/audit_predictors_by_phase.py`: auditoria da cobertura e distribuição dos preditores por fase.
 - `scripts/audit_missingness.py`: geração do perfil de ausências por fase.
 - `scripts/audit_missingness_patterns.py`: geração das assinaturas conjuntas de ausência.
 - `scripts/build_methodology_matrix.py`: geração da matriz descritiva por fase.
@@ -48,6 +50,7 @@ Execute a preparação e as auditorias:
 python scripts/prepare_data.py
 python -m pytest -v
 python scripts/audit_phase_labels.py
+python scripts/audit_predictors_by_phase.py
 python scripts/audit_missingness.py
 python scripts/audit_missingness_patterns.py
 python scripts/build_methodology_matrix.py
