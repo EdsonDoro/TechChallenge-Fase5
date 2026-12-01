@@ -9,8 +9,12 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 ## Estrutura atual
 
 - `src/data.py`: leitura, padronização, diagnóstico e pareamento longitudinal.
-- `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.\n- `scripts/audit_phase_labels.py`: auditoria dos rótulos de fase nos períodos de desenvolvimento, sem presumir equivalências.
-- `tests/test_data.py`: testes unitários da camada de dados.
+- `src/phase_audit.py`: auditoria de rótulos e cobertura do par INDE por fase.
+- `src/missingness_audit.py`: perfil agregado de ausências por período, fase e variável.
+- `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
+- `scripts/audit_phase_labels.py`: auditoria dos rótulos e cobertura de INDE.
+- `scripts/audit_missingness.py`: geração do perfil de ausências por fase.
+- `tests/`: testes unitários das camadas de dados e auditoria.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
 - `docs/data_dictionary.md`: dicionário conceitual, evidências da auditoria e regras de preparação.
 - `notebooks/`: seis notebooks que apresentam o fluxo exploratório, preparação, modelagem, MLflow, Quality Gate e monitoramento.
@@ -30,14 +34,16 @@ pip install -r requirements.txt
 
 Coloque a planilha original em `data/raw/BASE DE DADOS PEDE - DATATHON.xlsx`. O arquivo original não deve ser versionado.
 
-Execute a preparação:
+Execute a preparação e as auditorias:
 
 ```powershell
 python scripts/prepare_data.py
 python -m pytest -v
+python scripts/audit_phase_labels.py
+python scripts/audit_missingness.py
 ```
 
-A rotina gera relatórios de qualidade e integridade e a base `data/processed/student_year_transitions.csv`. Os arquivos derivados são locais e estão ignorados pelo Git.
+As auditorias geram `data/processed/phase_labels_by_period.csv` e `data/processed/missingness_by_phase.csv`. Os relatórios são agregados, não incluem RA ou nomes e excluem 2024 → 2025, reservado como teste temporal final.
 
 ## Estratégia inicial de avaliação
 
@@ -53,8 +59,7 @@ Consulte `notebooks/README.md` e execute os notebooks de 01 a 06, na ordem propo
 
 ## Próximas etapas
 
-1. Executar novamente preparação e testes após atualizar a branch.
-2. Executar os notebooks 01 e 02 e revisar missingness, domínios e mudanças metodológicas.
-3. Refinar a estratégia de validação e os candidatos no notebook 03.
-4. Registrar experimentos reproduzíveis no MLflow.
-5. Definir limites justificados para Quality Gate, inferência e monitoramento.
+1. Executar as auditorias de qualidade e revisar missingness, domínios e mudanças metodológicas.
+2. Refinar a estratégia de validação e os candidatos no notebook 03.
+3. Registrar experimentos reproduzíveis no MLflow.
+4. Definir limites justificados para Quality Gate, inferência e monitoramento.
