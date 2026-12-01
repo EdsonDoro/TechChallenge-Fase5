@@ -31,7 +31,7 @@ Nome, RA, recomendações, avaliadores, destaques e pedra/conceito são excluíd
 - As fórmulas de composição do INDE tornam inadequado prever o INDE de um ano usando indicadores daquele mesmo ano: isso seria reconstrução da fórmula e vazamento.
 - A auditoria encontrou IPV=10,010 em 26 registros de 2023 e IAA=10,002 em 122 registros de 2024. Preservar e investigar, sem correção automática.
 - A comparação das colunas INDE encontrou diferenças em todos os pares com sobreposição. A escolha do alvo por ano é provisória até confirmação documental.
-- Comparar baseline de persistência (INDE atual como previsão do próximo ano) com modelos supervisionados. O script `scripts/evaluate_baseline.py` gera métricas MAE/RMSE por transição e no total, sem ajuste de parâmetros.
+- Comparar baseline de persistência (INDE atual como previsão do próximo ano) com modelos supervisionados. O script `scripts/evaluate_baseline.py` gera métricas MAE/RMSE por transição e no total, sem ajuste de parâmetros.\n- A primeira validação supervisionada usa 2022→2023 para treino e 2023→2024 para validação. Ridge e Random Forest são comparados ao baseline sobre os mesmos registros avaliáveis. Imputação numérica, imputação categórica, escala e one-hot encoding são ajustados dentro do pipeline somente no treino.\n- 2024→2025 é separado e permanece intocado durante a seleção de modelos e hiperparâmetros. O script `scripts/train_models.py` não calcula métricas nesse período.
 - Reservar 2024 → 2025 como teste temporal final, sem ajuste de hiperparâmetros nesse período.
 - Explicitar a dependência entre observações do mesmo estudante e, quando viável, fazer análise complementar agrupada por RA. RA nunca entra no modelo.
 - Imputação, codificação e seleção devem ser ajustadas dentro do pipeline, somente nos dados de treino.
@@ -41,6 +41,6 @@ Nome, RA, recomendações, avaliadores, destaques e pedra/conceito são excluíd
 
 A disponibilidade varia por fase e ano. Ausência pode significar não aplicabilidade ou falha de coleta. A classificação de missingness deve preceder imputação.
 
-A base longitudinal serve para exploração e prototipagem controlada, mas ainda não é um conjunto final validado para produção enquanto estiverem pendentes: confirmação documental das colunas INDE, esclarecimento dos valores acima de 10, ausência de ITP/OE e classificação das ausências por fase.
+A base longitudinal e os primeiros modelos servem para exploração e prototipagem controlada, não para uso em produção. Permanecem pendentes: confirmação documental das colunas INDE, esclarecimento dos valores acima de 10, ausência de ITP/OE e classificação das ausências por fase.
 
 Consulte também o [Dicionário de dados e decisões de preparação](data_dictionary.md), com definições, evidências e regras operacionais.
