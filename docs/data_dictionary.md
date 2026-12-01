@@ -1,0 +1,124 @@
+# Dicionário de dados e decisões de preparação
+
+## 1. Escopo
+
+Fonte: `BASE DE DADOS PEDE - DATATHON.xlsx`, abas anuais PEDE2022 a PEDE2025.
+
+| Ano | Aba | Registros |
+|---|---|---:|
+| 2022 | PEDE2022 | 860 |
+| 2023 | PEDE2023 | 1.014 |
+| 2024 | PEDE2024 | 1.156 |
+| 2025 | PEDE2025 | 1.062 |
+
+Os totais são registros por aba, não estudantes únicos no período. A unidade proposta para modelagem é a transição estudante-ano: dados de t estimam o INDE do mesmo estudante em t+1. RA serve exclusivamente para pareamento.
+
+## 2. Dicionário conceitual
+
+As definições seguem a documentação PEDE disponível no projeto. Ausência de coluna não autoriza inferir equivalência com outro indicador.
+
+| Campo | Significado | Uso/decisão inicial |
+|---|---|---|
+| RA | Identificador do estudante | Chave técnica de pareamento; nunca feature nem saída pública |
+| Nome | Nome do estudante | Excluir da modelagem e de artefatos compartilhados |
+| INDE | Indicador de desenvolvimento educacional | Alvo futuro; INDE atual pode compor baseline e ser feature candidata |
+| IAN | Indicador de adequação do nível de aprendizagem | Feature candidata, respeitando fase e disponibilidade |
+| IDA | Indicador de desempenho acadêmico; fases Alfa–10: média de Matemática, Português e Inglês; Fase 11: média das disciplinas registradas | Feature candidata; avaliar redundância com notas componentes |
+| IEG | Indicador de engajamento global; pontuação de tarefas dividida pela quantidade de tarefas | Feature candidata |
+| IAA | Indicador de autoavaliação; pontuação de respostas dividida pela quantidade de questões | Feature candidata; investigar valores acima de 10 |
+| IPS | Indicador psicossocial; média das avaliações comportamental, emocional e social | Feature candidata |
+| IPP | Indicador psicopedagógico; média das avaliações pedagógicas | Feature somente onde aplicável |
+| IPV | Indicador de ponto de virada; evolução longitudinal acadêmica, de engajamento e emocional | Feature candidata; investigar IPV=10,010 em 2023 |
+| ITP | Indicador específico da metodologia da Fase 11 | Não localizado nos cabeçalhos das quatro abas; não substituir por IPP |
+| OE | Indicador específico da metodologia da Fase 11 | Não localizado nos cabeçalhos das quatro abas; não substituir por IPV |
+| Idade | Idade registrada na fonte | Feature candidata após validar conversão e coerência temporal |
+| Fase | Fase/modalidade educacional | Preservar rótulo original; número isolado não representa equivalência entre anos |
+| Ano ingresso | Ano de ingresso no programa | Feature candidata após validar consistência |
+| Matemática, Português, Inglês | Notas escolares | Features candidatas; ausência não é zero |
+
+### 2.1 Fórmulas documentadas do INDE
+
+- **Fases 0 a 10:** IAN 10%, IDA 20%, IEG 20%, IAA 10%, IPS 10%, IPP 10%, IPV 20%.
+- **Fase 11 — Casa Mágica:** IDA 50%, IEG 10%, IAA 10%, IPS 10%, ITP 10%, OE 10%. IAN não compõe essa fórmula.
+- **Fase 12 — Universitários:** IAN 10%, IDA 40%, IEG 20%, IAA 10%, IPS 20%.
+- **Fase 13 — Formados:** a documentação consultada não permite afirmar uma fórmula; não extrapolar.
+
+Não prever o INDE de um ano usando indicadores daquele mesmo ano: isso reconstruiria a fórmula e causaria vazamento. O desenho usa apenas dados de t para prever o INDE de t+1.
+
+## 3. Evidências do notebook de investigação executado
+
+### 3.1 Seleção e comparação do INDE
+
+A regra atual seleciona INDE 22 (2022), INDE 2023 (2023), INDE 2024 (2024) e INDE 2025 (2025), com cobertura de 100%, 91,81%, 91,18% e 100%, respectivamente.
+
+| Aba | Par comparado | Pares preenchidos | Iguais | Diferentes |
+|---|---|---:|---:|---:|
+| 2023 | INDE 2023 × INDE 22 | 570 | 0 | 570 |
+| 2024 | INDE 2024 × INDE 23 | 678 | 0 | 678 |
+| 2025 | INDE 2025 × INDE 24 | 754 | 0 | 754 |
+
+A regra é operacional, baseada em nome e disponibilidade, não comprovação documental da semântica. Confirmar com a documentação oficial antes de congelar o alvo.
+
+### 3.2 Valores fora do intervalo esperado
+
+- 2023: 26 registros de IPV com valor 10,010.
+- 2024: 122 registros de IAA com valor 10,002.
+
+Preservar os valores originais até esclarecimento com a fonte. Não aplicar clipping, arredondamento ou substituição silenciosa.
+
+### 3.3 Ausências e Fase 11
+
+A disponibilidade varia por ano, fase e indicador. Não foram encontrados cabeçalhos ITP/OE nas quatro abas, embora tenham sido identificados 30 registros da Fase 11/Casa em 2025. Isso é uma limitação do arquivo analisado; não prova que ITP/OE sejam equivalentes a IPP/IPV.
+
+A cobertura de Inglês também é menor e variável. Não preencher ausência com zero.
+
+## 4. Regras de preparação propostas
+
+1. Preservar a planilha original sem sobrescrita.
+2. Padronizar aliases, mantendo rastreabilidade para a coluna original.
+3. Converter números com tratamento explícito de vírgula decimal e datas-seriais Excel conhecidas; não interpretar texto arbitrário como número.
+4. Manter ausências como nulas até classificar ausência estrutural, não aplicabilidade e falha de coleta.
+5. Não corrigir automaticamente valores acima de 10; investigar antes de qualquer tratamento.
+6. Usar RA somente no pareamento e excluir RA/Nome das features.
+7. Excluir recomendações, avaliadores, destaques, pedra/conceito e variáveis do ano futuro.
+8. Não usar notas ou indicadores do próprio ano-alvo.
+9. Preservar a fase original e aplicar a equivalência PEDE de forma explícita; não mapear apenas pelo número.
+10. Fazer imputação, codificação e seleção dentro do pipeline, ajustadas somente nos dados de treino.
+
+## 5. Equivalência informada entre fases 2024 e 2025
+
+| Fase 2024 | Correspondência 2025 |
+|---|---|
+| Alfa-G0/G1 e Alfa-G2/G3 | Alfa e Fase 1 |
+| Fase 1 | Fase 2 |
+| Fase 2 | Fase 3 |
+| Fase 3 | Fase 4 |
+| Fase 4 | Fase 5 |
+| Fase 5 | Fases 6 e 7 |
+| Fase 6 | Fases 8 e 9 |
+| Fase 7 | Fase 10 |
+| Fase 7, turma 7E | Fase 11 — Casa Mágica |
+| Fase 8 | Fase 12 — Universitários |
+| Fase 9 | Fase 13 — Formados |
+
+Há relações de uma fase para duas fases e uma exceção de turma; não fazer mapeamento simplista.
+
+## 6. Validação e modelagem
+
+- Construir transições 2022→2023, 2023→2024 e 2024→2025.
+- Usar as duas primeiras para desenvolvimento inicial e reservar 2024→2025 como teste temporal final.
+- Comparar baseline de persistência (`INDE_futuro_estimado = INDE_atual`) com modelos supervisionados.
+- Reportar MAE e RMSE, erro por fase/ano e tamanho da amostra.
+- Explicitar a dependência entre observações do mesmo estudante; avaliar agrupamento por RA quando viável, sem usar RA como feature.
+- Não alegar generalização ampla com apenas dois períodos de desenvolvimento e um teste.
+- Avaliar separadamente fases/modalidades com regras e disponibilidade incompatíveis.
+
+## 7. Pendências antes de congelar a base
+
+- Confirmar a semântica das colunas INDE históricas e atuais.
+- Esclarecer IPV=10,010 e IAA=10,002 com a fonte.
+- Obter ITP/OE ou confirmar formalmente sua ausência no arquivo fornecido.
+- Classificar ausências por indicador/fase.
+- Validar equivalência das fases e comparabilidade dos indicadores.
+
+Até resolver essas pendências, a base serve para exploração e prototipagem controlada, não como conjunto final validado para produção.
