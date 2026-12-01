@@ -51,3 +51,10 @@ Consulte também o [Dicionário de dados e decisões de preparação](data_dicti
 O script `scripts/analyze_missingness_outliers.py` gera três relatórios: ausências por variável/período/fase, limites robustos pelo intervalo interquartil (IQR) e ocorrências que ultrapassam esses limites. Os limites são estimados exclusivamente em 2022→2023 e aplicados tanto ao treino quanto à validação 2023→2024. O teste 2024→2025 não participa dos cálculos.
 
 Ausências são classificadas como `a_investigar`: a contagem isolada não permite distinguir não aplicabilidade estrutural de falha de coleta. Não preencher ausências com zero. Valores extremos e indicadores acima de 10 são reportados, sem remoção, winsorização ou correção automática. Os limites IQR são sinalizadores exploratórios, não regras de validade substantiva.
+
+
+## Revisão dos candidatos preditores
+
+O script `scripts/audit_features.py` gera cobertura dos candidatos no treino, correlações de Pearson entre variáveis numéricas calculadas exclusivamente em 2022→2023 e experimentos de ablação do Random Forest. A ablação compara o conjunto completo, a retirada do INDE atual, o uso isolado do INDE atual e grupos de indicadores/notas/contexto. O treino é 2022→2023 e a avaliação é 2023→2024; 2024→2025 permanece reservado.
+
+Correlação elevada é sinal de redundância potencial, não justificativa automática para exclusão. A ablação mede contribuição preditiva no período avaliado, não causalidade. A decisão de manter ou retirar variáveis deve considerar desempenho contra o baseline, cobertura, semântica documentada e estabilidade temporal.
