@@ -113,3 +113,14 @@ A classificação é deliberadamente conservadora e descritiva:
 Grupos com menos de 15 registros são sinalizados como `PEQUENA`; não são removidos automaticamente. O número 15 é apenas um alerta operacional de tamanho amostral, não um limite estatístico de validade. Os rótulos de fase permanecem separados por período, sem equivalência presumida.
 
 A matriz não aprova conceitualmente uma variável, não identifica a causa das ausências e não determina imputação ou exclusão. A decisão final deve considerar documentação da fonte, aplicabilidade do indicador, estabilidade temporal e desempenho contra o baseline. Os períodos analisados são exclusivamente 2022→2023 e 2023→2024; 2024→2025 permanece reservado como holdout e não é lido pela rotina.
+
+
+## Experimento com conjunto restrito de preditores
+
+O script `scripts/evaluate_restricted_features.py` compara quatro alternativas na validação temporal 2023→2024: baseline de persistência (INDE atual), Random Forest com todos os candidatos disponíveis no treino, Random Forest com conjunto restrito e Ridge com o mesmo conjunto restrito.
+
+O conjunto restrito inicial é `INDE_atual`, `IAA`, `IAN`, `idade` e `ano_ingresso`. A seleção é uma hipótese experimental baseada na cobertura observada nos dois períodos de desenvolvimento. O INDE atual é mantido por sua relevância preditiva e por permitir comparação direta com a persistência. IPP e Inglês ficam fora por indisponibilidade no treino ou baixa cobertura; outros indicadores e notas com ausências concentradas em grupos de validação não entram nesta primeira versão restrita. A fase também fica fora porque não há equivalência validada entre os rótulos dos períodos.
+
+Todos os métodos são avaliados na mesma coorte de validação com alvo futuro e INDE atual numéricos. O pré-processamento é ajustado dentro do pipeline usando apenas o treino 2022→2023. O relatório registra variáveis, quantidade de preditores, tamanhos das amostras e MAE/RMSE. O resultado é comparativo e exploratório: não transforma a lista restrita em seleção definitiva nem substitui a análise de cobertura, semântica e estabilidade.
+
+O período 2024→2025 permanece exclusivamente reservado como holdout. A rotina o separa para verificar a presença das partições, mas não utiliza seus valores em métricas, seleção, treinamento ou ajuste.
