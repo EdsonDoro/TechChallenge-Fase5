@@ -35,3 +35,12 @@ def test_correlations_are_derived_from_training_only():
     ]
     assert len(row) == 1
     assert row.iloc[0].origem == "treino_2022_2023"
+
+
+def test_feature_with_missing_values_is_flagged_for_missingness_review():
+    data = _data()
+    data["ingles"] = float("nan")
+    coverage, _, _ = audit_feature_candidates(data)
+    english = coverage[coverage.variavel.eq("ingles")].iloc[0]
+    assert not english.elegivel
+    assert english.status_cobertura == "CANDIDATA_COM_AUSENCIAS_REQUER_ANALISE"
