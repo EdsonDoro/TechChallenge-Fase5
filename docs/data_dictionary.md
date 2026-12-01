@@ -72,6 +72,12 @@ A disponibilidade varia por ano, fase e indicador. Não foram encontrados cabeç
 
 A cobertura de Inglês também é menor e variável. Não preencher ausência com zero.
 
+### 3.4 Auditoria agregada de ausências por fase
+
+Foi adicionada a rotina `scripts/audit_missingness.py`, implementada em `src/missingness_audit.py`. Ela gera `data/processed/missingness_by_phase.csv`, com uma linha por período, rótulo original de fase e variável auditada. O relatório apresenta total de registros, quantidade preenchida, quantidade ausente, percentual ausente e, para cada variável, quantos registros sem INDE atual ainda possuem aquela variável preenchida.
+
+A auditoria cobre somente 2022→2023 e 2023→2024. O holdout 2024→2025 é excluído por construção. O arquivo é agregado e não exporta RA ou nomes. A presença de outro indicador em registros sem INDE atual demonstra apenas disponibilidade observada; não determina por si só se a ausência é estrutural, não aplicável ou falha de coleta.
+
 ## 4. Regras de preparação propostas
 
 1. Preservar a planilha original sem sobrescrita.
