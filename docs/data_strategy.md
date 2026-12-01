@@ -87,3 +87,10 @@ Na execução com 570 transições de treino, Inglês tinha 154 valores preenchi
 ## Cobertura do pareamento
 
 A auditoria longitudinal passou a informar também quantos estudantes únicos de cada ano não encontraram correspondência no outro ano e a taxa de pareamento em relação a cada coorte. Essas taxas descrevem a interseção de RAs únicos válidos, não a cobertura de INDE. A cobertura do par INDE é reportada separadamente. Um estudante pode estar pareado entre anos e ainda assim não ter INDE preenchido em uma das duas abas.
+
+
+## Cobertura e estabilidade descritiva dos preditores por fase
+
+O script `scripts/audit_predictors_by_phase.py` gera `predictor_coverage_by_phase.csv`, com contagem de registros, preenchimento, percentual de ausência e estatísticas descritivas (média, desvio-padrão, mediana e percentis 10 e 90) de cada preditor numérico por rótulo original de fase. Os resultados são calculados separadamente para 2022→2023 e 2023→2024. Não há comparação direta entre fases de períodos diferentes nem inferência de equivalência entre rótulos.
+
+A auditoria inclui variáveis sem valores observados em determinada fase, para tornar explícita a cobertura nula. Os resultados descrevem disponibilidade e distribuição; não demonstram estabilidade metodológica, qualidade de medição ou relação causal. Fases com poucos registros exigem cautela na leitura das estatísticas. O período 2024→2025 é excluído integralmente e não participa da geração do relatório.
