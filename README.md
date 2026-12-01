@@ -9,7 +9,7 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 ## Estrutura atual
 
 - `src/data.py`: leitura, padronização, diagnóstico e pareamento longitudinal.
-- `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
+- `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.\n- `scripts/audit_phase_labels.py`: auditoria dos rótulos de fase nos períodos de desenvolvimento, sem presumir equivalências.
 - `tests/test_data.py`: testes unitários da camada de dados.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
 - `docs/data_dictionary.md`: dicionário conceitual, evidências da auditoria e regras de preparação.
