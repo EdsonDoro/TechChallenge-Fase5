@@ -26,7 +26,7 @@ def main() -> None:
     data = pd.read_csv(source)
     issues = validate_transition_dataset(data)
     if issues:
-        raise SystemExit("QUALITY GATE REPROVADO:\\n- " + "\\n- ".join(issues))
+        raise SystemExit("QUALITY GATE REPROVADO:\n- " + "\n- ".join(issues))
 
     missing, limits, occurrences = analyze_missingness_and_outliers(data, args.iqr_factor)
     output_dir = ROOT / args.output_dir
@@ -44,10 +44,10 @@ def main() -> None:
                          ("OCORRÊNCIAS DE EXTREMOS", occurrences)):
         print(f"=== {title} ===")
         print(frame.to_string(index=False, float_format=lambda value: f"{value:.4f}"))
-    print("\\nArquivos gerados:")
+    print("\nArquivos gerados:")
     for path in outputs.values():
         print(path)
-    print("\\nDiagnóstico sem imputação, remoção ou winsorização; teste 2024→2025 isolado.")
+    print("\nDiagnóstico sem imputação, remoção ou winsorização; teste 2024→2025 isolado.")
 
 
 if __name__ == "__main__":
