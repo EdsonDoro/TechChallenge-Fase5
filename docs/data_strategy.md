@@ -18,7 +18,7 @@ A seleção atual prioriza a coluna INDE cujo nome contém o ano da aba e que po
 
 - Indicadores disponíveis no ano de referência: IAN, IDA, IEG, IAA, IPS, IPP e IPV.
 - ITP e OE fazem parte da metodologia específica da Fase 11, mas não foram encontrados como colunas nas quatro abas. Não substituir por IPP ou IPV.
-- INDE atual, idade, fase, ano de ingresso e notas de Matemática, Português e Inglês podem ser avaliados como candidatos.
+- INDE atual, idade, ano de ingresso e notas de Matemática, Português e Inglês podem ser avaliados como candidatos numéricos. A fase é preservada como variável categórica textual; não convertê-la em uma escala numérica ordinal.
 - Campos ausentes permanecem nulos nesta etapa; não preencher com zero.
 - Preservar o rótulo original da fase. A codificação numérica simples não resolve as mudanças de estrutura entre anos.
 
@@ -31,7 +31,7 @@ Nome, RA, recomendações, avaliadores, destaques e pedra/conceito são excluíd
 - As fórmulas de composição do INDE tornam inadequado prever o INDE de um ano usando indicadores daquele mesmo ano: isso seria reconstrução da fórmula e vazamento.
 - A auditoria encontrou IPV=10,010 em 26 registros de 2023 e IAA=10,002 em 122 registros de 2024. Preservar e investigar, sem correção automática.
 - A comparação das colunas INDE encontrou diferenças em todos os pares com sobreposição. A escolha do alvo por ano é provisória até confirmação documental.
-- Comparar baseline de persistência (INDE atual como previsão do próximo ano) com modelos supervisionados.
+- Comparar baseline de persistência (INDE atual como previsão do próximo ano) com modelos supervisionados. O script `scripts/evaluate_baseline.py` gera métricas MAE/RMSE por transição e no total, sem ajuste de parâmetros.
 - Reservar 2024 → 2025 como teste temporal final, sem ajuste de hiperparâmetros nesse período.
 - Explicitar a dependência entre observações do mesmo estudante e, quando viável, fazer análise complementar agrupada por RA. RA nunca entra no modelo.
 - Imputação, codificação e seleção devem ser ajustadas dentro do pipeline, somente nos dados de treino.
