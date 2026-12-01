@@ -1,9 +1,12 @@
 import pandas as pd
+import pytest
 
 from src.data import (
     build_transition_dataset,
+    categorical_feature_columns,
     dataset_integrity_report,
     feature_columns,
+    persistence_baseline_report,
     validate_transition_dataset,
 )
 
@@ -11,7 +14,7 @@ from src.data import (
 def _sample_sheets():
     return {
         2022: pd.DataFrame({
-            "RA": ["A", "B", "C"], "Fase": [2, 3, 4],
+            "RA": ["A", "B", "C"], "Fase": ["Fase 2", "Fase 3", "Fase 4"],
             "INDE 22": [6.0, 7.0, 8.0], "IDA": [5.0, 6.0, 7.0],
             "IEG": [8.0, 8.0, 9.0], "IAA": [7.0, 7.0, 8.0],
             "IPS": [6.0, 7.0, 8.0], "Idade 22": [9, 10, 11],
@@ -38,13 +41,17 @@ def test_integrity_report_detects_duplicate_ra():
     assert report.loc[report.ano == 2022, "ra_duplicados"].iloc[0] == 1
 
 
-def test_features_exclude_ra_and_target():
+def test_features_exclude_ra_and_target_and_keep_phase_categorical():
     data = build_transition_dataset(_sample_sheets())
-    cols = feature_columns(data)
-    assert "INDE_atual" in cols
-    assert "IDA" in cols
-    assert "RA" not in cols
-    assert "INDE_futuro" not in cols
+    numeric = feature_columns(data)
+    categorical = categorical_feature_columns(data)
+    assert "INDE_atual" in numeric
+    assert "IDA" in numeric
+    assert "fase" not in numeric
+    assert "fase" in categorical
+    assert data["fase"].tolist() == ["Fase 2", "Fase 3"]
+    assert "RA" not in numeric
+    assert "INDE_futuro" not in numeric
 
 
 def test_quality_gate_rejects_out_of_range_target():
@@ -61,3 +68,38 @@ def test_numeric_converts_excel_january_1900_date_without_parsing_arbitrary_text
     assert converted.iloc[0] == 9
     assert pd.isna(converted.iloc[1])
     assert converted.iloc[2] == 7.5
+
+
+def test_transition_rejects_duplicate_ra_in_source():
+    sheets = _sample_sheets()
+    sheets[2022] = pd.concat([sheets[2022], sheets[2022].iloc[[0]]], ignore_index=True)
+    with pytest.raises(ValueError, match="RA duplicado"):
+        build_transition_dataset(sheets)
+
+
+def test_transition_rejects_missing_ra_in_source():
+    sheets = _sample_sheets()
+    sheets[2022].loc[0, "RA"] = " "
+    with pytest.raises(ValueError, match="RA ausente"):
+        build_transition_dataset(sheets)
+
+
+def test_persistence_baseline_metrics():
+    data = pd.DataFrame({
+        "ano_referencia": [2022, 2022, 2023],
+        "ano_alvo": [2023, 2023, 2024],
+        "INDE_atual": [6.0, 8.0, 7.0],
+        "INDE_futuro": [7.0, 7.0, 9.0],
+    })
+    report = persistence_baseline_report(data)
+    first = report.iloc[0]
+    assert first["n_avaliado"] == 2
+    assert first["mae"] == 1.0
+    assert first["rmse"] == 1.0
+    assert report.iloc[-1]["ano_referencia"] == "TODOS"
+
+
+def test_transition_quality_gate_rejects_future_or_non_forward_year():
+    data = build_transition_dataset(_sample_sheets())
+    data.loc[0, "ano_alvo"] = 2022
+    assert any("não posterior" in item for item in validate_transition_dataset(data))
