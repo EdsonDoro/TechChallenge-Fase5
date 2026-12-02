@@ -43,3 +43,15 @@ def test_models_compare_against_baseline_without_using_final_test():
     ]
     assert result.n_avaliado.nunique() == 1
     assert result.loc[result.modelo.eq("baseline_persistencia"), "mae"].iloc[0] > 0
+
+
+def test_all_models_use_same_validation_cohort_when_current_inde_is_missing():
+    data = _modeling_data()
+    missing_current = data.index[
+        data.ano_referencia.eq(2023) & data.ano_alvo.eq(2024)
+    ][0]
+    data.loc[missing_current, "INDE_atual"] = float("nan")
+
+    result = train_and_evaluate(data)
+
+    assert result.n_avaliado.tolist() == [11, 11, 11]
