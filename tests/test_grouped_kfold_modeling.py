@@ -64,7 +64,7 @@ def test_group_kfold_rejects_missing_or_duplicate_ra():
 
 
 def test_group_kfold_requires_enough_shared_students():
-    with pytest.raises(ValueError, match="ao menos 5"):
+    with pytest.raises(ValueError, match="ao menos 31"):
         evaluate_group_kfold(_data(), n_splits=31)
 
 
