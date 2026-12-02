@@ -140,3 +140,12 @@ Na execução local reportada, o treino teve 570 transições em 2022→2023. A 
 O conjunto restrito não superou o baseline em nenhuma das duas métricas. O Random Forest completo apresentou RMSE ligeiramente menor, mas MAE maior que a persistência. Portanto, com o critério principal de MAE e os resultados desta validação, a persistência permanece como referência preferível; não há evidência suficiente para promover os modelos supervisionados como substitutos. A pequena vantagem de RMSE do Random Forest completo deve ser tratada como resultado secundário, não como ganho geral.
 
 Este resultado não autoriza ajuste com base em 2024→2025. Qualquer nova hipótese deve continuar sendo avaliada apenas em 2023→2024, com justificativa metodológica prévia e comparação no mesmo conjunto de estudantes.
+
+
+## Dependência longitudinal entre observações do mesmo estudante
+
+A validação temporal 2022→2023 (treino) e 2023→2024 (validação) pode conter estudantes presentes nos dois períodos. Isso não caracteriza automaticamente vazamento: para o cenário de uso em que se prevê o próximo INDE de estudantes já acompanhados, o histórico anterior do mesmo estudante é informação legitimamente disponível. Entretanto, essa avaliação não mede diretamente a generalização para estudantes totalmente novos.
+
+O script `scripts/audit_student_overlap.py` mede a interseção de estudantes nas coortes efetivamente elegíveis à avaliação: treino com INDE futuro numérico e validação com INDE atual e futuro numéricos. O relatório apresenta apenas contagens, percentuais de sobreposição e a união de estudantes; nenhum RA ou nome é exportado. A rotina carrega somente as abas 2022, 2023 e 2024. A aba 2025 não é aberta.
+
+A sobreposição deve ser interpretada em relação ao cenário de implantação. Se o objetivo também incluir prever para estudantes nunca vistos no treino, será necessária uma avaliação complementar com separação por grupos de RA, mantendo todos os registros de cada estudante em apenas uma partição. Essa avaliação responde a uma pergunta diferente da validação temporal de continuidade e não deve substituir silenciosamente a avaliação principal. A auditoria de sobreposição, por si só, não altera métricas, modelos ou partições.
