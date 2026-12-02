@@ -27,19 +27,15 @@ def temporal_partitions(df: pd.DataFrame):
     missing = sorted(required - set(df.columns))
     if missing:
         raise ValueError(f"Colunas obrigatórias ausentes: {missing}")
-    specs = [
-        (2022, 2023, "treino"),
-        (2023, 2024, "validacao"),
-        (2024, 2025, "teste_final"),
-    ]
-    parts = [df[df.ano_referencia.eq(a) & df.ano_alvo.eq(b)].copy() for a, b, _ in specs]
+    specs = [(2022, 2023), (2023, 2024), (2024, 2025)]
+    parts = [df[df.ano_referencia.eq(a) & df.ano_alvo.eq(b)].copy() for a, b in specs]
     if any(p.empty for p in parts):
         raise ValueError("Partições temporais incompletas: necessárias 2022→2023, 2023→2024 e 2024→2025.")
     return tuple(parts)
 
 
 def development_partitions(df: pd.DataFrame):
-    """Retorna treino e validação, descartando sem inspecionar o holdout."""
+    """Retorna treino e validação, sem carregar ou inspecionar o holdout."""
     required = {"ano_referencia", "ano_alvo", "INDE_futuro"}
     missing = sorted(required - set(df.columns))
     if missing:
@@ -79,24 +75,31 @@ def _build_pipeline(numeric_features, categorical_features, estimator):
     ])
 
 
+def _numeric_targets(frame):
+    result = frame.copy()
+    result["INDE_futuro"] = pd.to_numeric(result["INDE_futuro"], errors="coerce")
+    result["INDE_atual"] = pd.to_numeric(result["INDE_atual"], errors="coerce")
+    return result
+
+
+def _common_validation_cohort(validation):
+    """Coorte comum: alvo futuro e INDE atual disponíveis para todos os métodos."""
+    data = _numeric_targets(validation)
+    return data.loc[data["INDE_futuro"].notna() & data["INDE_atual"].notna()].copy()
+
+
 def _fit_compare(train, validation, features, label_prefix=""):
     numeric = [c for c in features if pd.api.types.is_numeric_dtype(train[c])]
     categorical = [c for c in features if c not in numeric]
-    train = train.dropna(subset=["INDE_futuro"]).copy()
-    validation = validation.dropna(subset=["INDE_futuro"]).copy()
-    train["INDE_futuro"] = pd.to_numeric(train.INDE_futuro, errors="coerce")
-    validation["INDE_futuro"] = pd.to_numeric(validation.INDE_futuro, errors="coerce")
-    train = train.dropna(subset=["INDE_futuro"])
-    validation = validation.dropna(subset=["INDE_futuro"])
+    train = _numeric_targets(train).dropna(subset=["INDE_futuro"])
+    validation = _common_validation_cohort(validation)
     if train.empty or validation.empty:
-        raise ValueError("Sem registros suficientes após remover alvos ausentes.")
-    y_train, y_valid = train.INDE_futuro, validation.INDE_futuro
-    rows = []
-    if "INDE_atual" in validation:
-        baseline = pd.to_numeric(validation.INDE_atual, errors="coerce")
-        mask = baseline.notna()
-        if mask.any():
-            rows.append({"modelo": "baseline_persistencia", **_metrics(y_valid[mask], baseline[mask])})
+        raise ValueError("Sem registros suficientes na coorte comum após remover alvos/INDE atual ausentes.")
+
+    y_train = train.INDE_futuro
+    y_valid = validation.INDE_futuro
+    rows = [{"modelo": "baseline_persistencia", **_metrics(y_valid, validation.INDE_atual)}]
+
     for name, estimator in [
         ("ridge", Ridge(alpha=1.0)),
         ("random_forest", RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=42, n_jobs=-1)),
@@ -104,6 +107,7 @@ def _fit_compare(train, validation, features, label_prefix=""):
         pipe = _build_pipeline(numeric, categorical, estimator)
         pipe.fit(train[features], y_train)
         rows.append({"modelo": name, **_metrics(y_valid, pipe.predict(validation[features]))})
+
     result = pd.DataFrame(rows)
     result["origem_treino"] = "2022_2023"
     result["origem_validacao"] = "2023_2024"
@@ -111,7 +115,7 @@ def _fit_compare(train, validation, features, label_prefix=""):
 
 
 def train_and_evaluate(df: pd.DataFrame) -> pd.DataFrame:
-    """Compara baseline, Ridge e RF em 2023→24 após treino em 2022→23."""
+    """Compara baseline, Ridge e RF na mesma coorte de validação 2023→24."""
     train, validation = development_partitions(df)
     numeric = feature_columns(train)
     categorical = categorical_feature_columns(train)
@@ -122,7 +126,7 @@ def train_and_evaluate(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def evaluate_feature_sets(df: pd.DataFrame, predictors=None) -> pd.DataFrame:
-    """Experimento restrito: compara quatro métodos na mesma coorte temporal."""
+    """Compara baseline e modelos na mesma coorte de validação."""
     train, validation = development_partitions(df)
     restricted = list(predictors or RESTRICTED_FEATURES)
     forbidden = set(restricted) & FORBIDDEN_MODEL_FEATURES
@@ -131,6 +135,7 @@ def evaluate_feature_sets(df: pd.DataFrame, predictors=None) -> pd.DataFrame:
     missing = [c for c in restricted if c not in train.columns or c not in validation.columns]
     if missing:
         raise ValueError(f"Preditores restritos ausentes no treino: {missing}")
+
     complete = [c for c in feature_columns(train) + categorical_feature_columns(train)
                 if c not in FORBIDDEN_MODEL_FEATURES and c in validation.columns]
     experiments = [
@@ -139,28 +144,34 @@ def evaluate_feature_sets(df: pd.DataFrame, predictors=None) -> pd.DataFrame:
         ("random_forest_restrito", restricted, "rf"),
         ("ridge_restrito", restricted, "ridge"),
     ]
+    train = _numeric_targets(train).dropna(subset=["INDE_futuro"])
+    validation = _common_validation_cohort(validation)
+    if train.empty or validation.empty:
+        raise ValueError("Sem registros suficientes na coorte comum após remover alvos/INDE atual ausentes.")
+
+    y_train = train.INDE_futuro
+    y_valid = validation.INDE_futuro
     rows = []
     for label, features, kind in experiments:
         if kind == "baseline":
-            y = pd.to_numeric(validation.INDE_futuro, errors="coerce")
-            pred = pd.to_numeric(validation.INDE_atual, errors="coerce")
-            mask = y.notna() & pred.notna()
-            metrics = _metrics(y[mask], pred[mask])
+            prediction = validation.INDE_atual
         else:
             numeric = [c for c in features if c in feature_columns(train)]
             categorical = [c for c in features if c not in numeric]
-            estimator = (RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=42, n_jobs=-1)
-                         if kind == "rf" else Ridge(alpha=1.0))
+            estimator = (
+                RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=42, n_jobs=-1)
+                if kind == "rf" else Ridge(alpha=1.0)
+            )
             pipe = _build_pipeline(numeric, categorical, estimator)
-            y_train = pd.to_numeric(train.INDE_futuro, errors="coerce")
-            y_valid = pd.to_numeric(validation.INDE_futuro, errors="coerce")
-            mask_train, mask_valid = y_train.notna(), y_valid.notna()
-            pipe.fit(train.loc[mask_train, features], y_train[mask_train])
-            metrics = _metrics(y_valid[mask_valid], pipe.predict(validation.loc[mask_valid, features]))
+            pipe.fit(train[features], y_train)
+            prediction = pipe.predict(validation[features])
+        metrics = _metrics(y_valid, prediction)
         rows.append({
-            "experimento": label, "n_validacao": metrics["n_avaliado"],
-            "n_treino": int(train.INDE_futuro.notna().sum()),
-            "mae": metrics["mae"], "rmse": metrics["rmse"],
+            "experimento": label,
+            "n_validacao": metrics["n_avaliado"],
+            "n_treino": int(len(train)),
+            "mae": metrics["mae"],
+            "rmse": metrics["rmse"],
             "variaveis": ", ".join(features),
         })
     return pd.DataFrame(rows)
