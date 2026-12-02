@@ -175,3 +175,69 @@ def evaluate_feature_sets(df: pd.DataFrame, predictors=None) -> pd.DataFrame:
             "variaveis": ", ".join(features),
         })
     return pd.DataFrame(rows)
+
+
+def evaluate_phase_errors(df: pd.DataFrame):
+    """Avalia baseline e Random Forest por fase de origem; retorna apenas agregados."""
+    train, validation = development_partitions(df)
+    numeric = feature_columns(train)
+    categorical = categorical_feature_columns(train)
+    features = [c for c in numeric + categorical if c not in FORBIDDEN_MODEL_FEATURES]
+    if "fase" not in validation.columns or "fase" not in features:
+        raise ValueError("A coluna fase é necessária para a análise segmentada.")
+
+    train = _numeric_targets(train).dropna(subset=["INDE_futuro"])
+    validation = _common_validation_cohort(validation)
+    validation = validation.loc[validation["fase"].notna()].copy()
+    if train.empty or validation.empty:
+        raise ValueError("Sem registros suficientes para análise por fase.")
+
+    estimator = RandomForestRegressor(
+        n_estimators=300, min_samples_leaf=3, random_state=42, n_jobs=-1
+    )
+    numeric_used = [c for c in features if pd.api.types.is_numeric_dtype(train[c])]
+    categorical_used = [c for c in features if c not in numeric_used]
+    pipeline = _build_pipeline(numeric_used, categorical_used, estimator)
+    pipeline.fit(train[features], train["INDE_futuro"])
+
+    scored = validation[["fase", "INDE_futuro", "INDE_atual"]].copy()
+    scored["previsto_random_forest"] = pipeline.predict(validation[features])
+    scored["previsto_baseline"] = scored["INDE_atual"]
+    rows = []
+    for phase, group in scored.groupby("fase", sort=True):
+        for model, prediction_col in [
+            ("baseline_persistencia", "previsto_baseline"),
+            ("random_forest_completo", "previsto_random_forest"),
+        ]:
+            actual = group["INDE_futuro"]
+            prediction = group[prediction_col]
+            errors = prediction - actual
+            rows.append({
+                "fase_origem": str(phase),
+                "modelo": model,
+                "n": int(len(group)),
+                "mae": float((actual - prediction).abs().mean()),
+                "rmse": float(((actual - prediction) ** 2).mean() ** 0.5),
+                "erro_medio_assinado": float(errors.mean()),
+                "p90_erro_absoluto": float(errors.abs().quantile(0.90)),
+            })
+    phase_metrics = pd.DataFrame(rows)
+
+    distribution_rows = []
+    for model, prediction_col in [
+        ("baseline_persistencia", "previsto_baseline"),
+        ("random_forest_completo", "previsto_random_forest"),
+    ]:
+        errors = scored[prediction_col] - scored["INDE_futuro"]
+        distribution_rows.append({
+            "modelo": model,
+            "n": int(errors.notna().sum()),
+            "erro_medio": float(errors.mean()),
+            "erro_mediano": float(errors.median()),
+            "desvio_padrao_erro": float(errors.std()),
+            "p50_erro_absoluto": float(errors.abs().quantile(0.50)),
+            "p90_erro_absoluto": float(errors.abs().quantile(0.90)),
+            "p95_erro_absoluto": float(errors.abs().quantile(0.95)),
+            "erro_absoluto_maximo": float(errors.abs().max()),
+        })
+    return phase_metrics, pd.DataFrame(distribution_rows)
