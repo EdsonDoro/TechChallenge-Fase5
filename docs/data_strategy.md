@@ -165,3 +165,14 @@ O RA é utilizado somente para definir os grupos e verificar a disjunção; não
 Esta avaliação responde a uma pergunta diferente da validação temporal principal: como os modelos se comportam em estudantes não vistos durante o ajuste, dentro dos períodos de desenvolvimento disponíveis? Ela não substitui a validação temporal, não representa por si só generalização para qualquer nova turma ou ano e depende da composição da amostra compartilhada. A proporção de validação e a semente devem ser registradas ao interpretar ou reproduzir as métricas.
 
 O período 2024→2025 não participa da seleção dos grupos, do treino, da validação, de métricas ou de decisões. Continua reservado integralmente como holdout temporal final.
+
+
+## Validação cruzada agrupada por estudante (Group K-Fold)
+
+Além da divisão agrupada única, o script `scripts/evaluate_group_kfold.py` executa validação cruzada com cinco folds por estudante, usando `GroupKFold`. A lista de estudantes compartilhados entre 2022→2023 e 2023→2024 é particionada em cinco grupos. Em cada rodada, os estudantes do fold ficam exclusivamente na validação; suas observações de 2022→2023 não participam do ajuste. Estudantes exclusivos de 2022→2023 podem permanecer no treino.
+
+Cada estudante compartilhado aparece em validação exatamente uma vez ao longo dos folds. A rotina compara baseline de persistência, Random Forest completo, Random Forest restrito e Ridge restrito. Imputação, codificação, escala e ajuste dos modelos são refeitos dentro de cada fold, usando somente o respectivo treino.
+
+O relatório `group_kfold_model_metrics.csv` contém métricas por fold e uma linha `oof_agregado` por método. As métricas agregadas são calculadas reunindo todas as previsões out-of-fold, não pela média simples dos resultados dos folds. O arquivo contém somente contagens e métricas agregadas, sem RA ou nomes.
+
+A avaliação usa exclusivamente 2022→2023 e 2023→2024. Não substitui a validação temporal principal e não representa uma avaliação em ano futuro. O período 2024→2025 permanece reservado e não participa da formação dos grupos, do ajuste ou das métricas.
