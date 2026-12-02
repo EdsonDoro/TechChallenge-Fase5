@@ -96,3 +96,14 @@ Para executar a validação cruzada por estudante (cinco folds), depois de prepa
 ```
 
 O relatório agregado e por fold será salvo em `data/processed/group_kfold_model_metrics.csv`. A rotina usa apenas 2022→2023 e 2023→2024; 2024→2025 continua reservado.
+
+
+## Experimento de correção histórica
+
+Para comparar persistência com correção pela média/mediana da variação histórica do INDE:
+
+```bash
+./.venv/Scripts/python.exe scripts/evaluate_delta_adjustments.py
+```
+
+Os relatórios temporal e Group K-Fold serão salvos em `data/processed/`. O experimento usa somente 2022→2023 e 2023→2024; 2024→2025 permanece reservado.
