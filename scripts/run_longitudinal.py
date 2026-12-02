@@ -26,9 +26,7 @@ def main():
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    transitions.drop(columns=["RA"], errors="ignore").to_csv(
-        output / "transicoes_agregaveis.csv", index=False
-    )
+    # Somente resultados agregados são exportados; nenhum registro individual.
     metrics.to_csv(output / "metricas_modelos.csv", index=False)
     restricted.to_csv(output / "experimentos_restritos.csv", index=False)
 
@@ -36,7 +34,7 @@ def main():
     print(metrics.to_string(index=False))
     print("\nExperimentos restritos")
     print(restricted.to_string(index=False))
-    print(f"\nRelatórios gravados em: {output.resolve()}")
+    print(f"\nRelatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
 
 
