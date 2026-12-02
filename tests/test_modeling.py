@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.modeling import temporal_partitions, train_and_evaluate
+from src.modeling import temporal_partitions, train_and_evaluate, evaluate_phase_errors
 
 
 def _modeling_data():
@@ -55,3 +55,19 @@ def test_all_models_use_same_validation_cohort_when_current_inde_is_missing():
     result = train_and_evaluate(data)
 
     assert result.n_avaliado.tolist() == [11, 11, 11]
+
+
+
+def test_phase_error_analysis_returns_only_aggregated_metrics():
+    data = _modeling_data()
+    phase_metrics, error_distribution = evaluate_phase_errors(data)
+
+    assert set(phase_metrics["modelo"]) == {
+        "baseline_persistencia", "random_forest_completo"
+    }
+    assert phase_metrics["n"].sum() == 24
+    assert set(error_distribution["modelo"]) == {
+        "baseline_persistencia", "random_forest_completo"
+    }
+    assert "RA" not in phase_metrics.columns
+    assert "RA" not in error_distribution.columns
