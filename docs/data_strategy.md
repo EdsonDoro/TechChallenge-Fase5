@@ -192,3 +192,14 @@ Execução exploratória com cinco folds e 434 estudantes compartilhados, cada u
 O baseline apresentou menor MAE e RMSE em todos os cinco folds e no agregado out-of-fold. Os três modelos supervisionados não superaram a persistência nesta avaliação complementar. Esse resultado reforça a decisão de manter a persistência como referência, sem promover um modelo supervisionado.
 
 O MAE/RMSE agregados não devem ser comparados como se fossem a mesma amostra da validação temporal ou da divisão agrupada única: o Group K-Fold avalia 434 estudantes compartilhados, enquanto a avaliação temporal e a divisão única têm coortes e estimandos diferentes. A validação agrupada mede desempenho em estudantes não vistos no ajuste, dentro dos dois períodos de desenvolvimento; não demonstra generalização para anos futuros. O holdout 2024→2025 permanece reservado.
+
+
+## Experimento de correção histórica da variação do INDE
+
+O script `scripts/evaluate_delta_adjustments.py` compara a persistência com duas correções globais simples: média e mediana da variação histórica do INDE (`INDE_futuro - INDE_atual`). As correções não usam fase, RA ou outros atributos individuais.
+
+Na avaliação temporal, média e mediana são estimadas exclusivamente nas transições 2022→2023 e aplicadas ao INDE atual da validação 2023→2024. A comparação usa somente registros com INDE atual e futuro numéricos. O relatório `delta_adjustment_temporal_metrics.csv` registra correção estimada, tamanhos das coortes, MAE e RMSE.
+
+Na avaliação complementar Group K-Fold, os estudantes compartilhados entre os dois períodos são separados em cinco folds. Em cada fold, a média e a mediana são recalculadas somente com a coorte de treino daquele fold (estudantes exclusivos de 2022→2023 e estudantes compartilhados alocados ao treino). A observação do período 2022→2023 de cada estudante validado é excluída do ajuste. O relatório `delta_adjustment_group_kfold_metrics.csv` contém métricas por fold e métricas agregadas out-of-fold.
+
+As correções são hipóteses exploratórias, não modelos aprovados. O critério de comparação principal continua sendo MAE, acompanhado de RMSE. Não se deve escolher uma correção com base em resultados do holdout. Ambas as rotinas descartam explicitamente períodos diferentes dos dois períodos de desenvolvimento; 2024→2025 permanece reservado e não é lido para estimar parâmetros, selecionar métodos ou calcular métricas. Resultados numéricos serão documentados após execução local e revisão.
