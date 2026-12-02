@@ -25,12 +25,11 @@ def main() -> None:
     if not source.exists():
         raise FileNotFoundError(f"Base não encontrada: {source}. Execute scripts/prepare_data.py.")
     data = pd.read_csv(source)
-    issues = validate_transition_dataset(data)
-    if issues:
+    # Exclui o holdout antes de qualquer validação ou inspeção de valores.\n    development = data[\n        ((data["ano_referencia"] == 2022) & (data["ano_alvo"] == 2023))\n        | ((data["ano_referencia"] == 2023) & (data["ano_alvo"] == 2024))\n    ].copy()\n    issues = validate_transition_dataset(development)\n    if issues:
         raise SystemExit("QUALITY GATE REPROVADO:\\n- " + "\\n- ".join(issues))
 
     results = evaluate_group_split(
-        data, validation_size=args.validation_size, random_state=args.seed
+        development, validation_size=args.validation_size, random_state=args.seed
     )
     output_dir = ROOT / args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
