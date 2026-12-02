@@ -176,3 +176,19 @@ Cada estudante compartilhado aparece em validação exatamente uma vez ao longo 
 O relatório `group_kfold_model_metrics.csv` contém métricas por fold e uma linha `oof_agregado` por método. As métricas agregadas são calculadas reunindo todas as previsões out-of-fold, não pela média simples dos resultados dos folds. O arquivo contém somente contagens e métricas agregadas, sem RA ou nomes.
 
 A avaliação usa exclusivamente 2022→2023 e 2023→2024. Não substitui a validação temporal principal e não representa uma avaliação em ano futuro. O período 2024→2025 permanece reservado e não participa da formação dos grupos, do ajuste ou das métricas.
+
+
+### Resultado observado da validação Group K-Fold
+
+Execução exploratória com cinco folds e 434 estudantes compartilhados, cada um presente em validação exatamente uma vez:
+
+| Método | MAE OOF | RMSE OOF |
+|---|---:|---:|
+| Baseline de persistência | **0,6255** | **0,8100** |
+| Random Forest completo | 0,6851 | 0,8532 |
+| Random Forest restrito | 0,6882 | 0,8741 |
+| Ridge restrito | 0,6783 | 0,8595 |
+
+O baseline apresentou menor MAE e RMSE em todos os cinco folds e no agregado out-of-fold. Os três modelos supervisionados não superaram a persistência nesta avaliação complementar. Esse resultado reforça a decisão de manter a persistência como referência, sem promover um modelo supervisionado.
+
+O MAE/RMSE agregados não devem ser comparados como se fossem a mesma amostra da validação temporal ou da divisão agrupada única: o Group K-Fold avalia 434 estudantes compartilhados, enquanto a avaliação temporal e a divisão única têm coortes e estimandos diferentes. A validação agrupada mede desempenho em estudantes não vistos no ajuste, dentro dos dois períodos de desenvolvimento; não demonstra generalização para anos futuros. O holdout 2024→2025 permanece reservado.
