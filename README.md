@@ -1,39 +1,35 @@
 # Tech Challenge Fase 5 — Passos Mágicos
 
-Projeto acadêmico da FIAP para análise longitudinal de indicadores educacionais e desenvolvimento de uma solução preditiva responsável.
+Projeto acadêmico da FIAP para análise longitudinal de indicadores educacionais e investigação de uma abordagem preditiva responsável.
 
-## Objetivo em investigação
+## Objetivo
 
-Estimar o INDE do estudante no ano seguinte usando somente informações disponíveis no ano de referência, para apoiar o planejamento de acompanhamento educacional. A definição é uma hipótese de trabalho a ser validada por experimentos e pela avaliação temporal.
+Investigar se é possível estimar o INDE do estudante no ano seguinte usando somente informações disponíveis no ano de referência, para apoiar o planejamento de acompanhamento educacional. A solução é exploratória e não deve ser usada como diagnóstico ou decisão automática.
 
-## Estrutura atual
+## Estratégia temporal e governança
 
-- `src/data.py`: leitura, padronização, diagnóstico e pareamento longitudinal.
-- `src/phase_audit.py`: auditoria da nomenclatura e cobertura do INDE por fase.
-- `src/feature_phase_audit.py`: cobertura e distribuição agregada dos preditores por fase, preservando rótulos originais e separando períodos.
-- `src/predictor_eligibility.py`: matriz conservadora de elegibilidade por variável, período e fase.
-- `src/missingness_audit.py`: perfil agregado de ausências por período, fase e variável.
-- `src/missingness_patterns.py`: assinaturas conjuntas de ausência por fase.
-- `src/methodology_matrix.py`: matriz descritiva de cobertura do INDE e disponibilidade das variáveis por fase.
-- `src/inde_audit.py`: auditoria das colunas INDE e comparação descritiva entre colunas da mesma aba (2022–2024).
-- `src/transition_audit.py`: auditoria agregada do pareamento longitudinal e cobertura do par INDE nos períodos de desenvolvimento.
-- `src/student_overlap_audit.py`: mede a sobreposição agregada de estudantes entre treino e validação, sem exportar RA.\n- `src/grouped_modeling.py`: avaliação complementar com grupos de estudantes disjuntos por RA.
-- `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
-- `scripts/audit_phase_labels.py`: auditoria dos rótulos e cobertura de INDE.
-- `scripts/audit_predictors_by_phase.py`: auditoria da cobertura e distribuição dos preditores por fase.
-- `scripts/build_predictor_eligibility.py`: geração do resumo de elegibilidade e do detalhe por fase.
-- `scripts/audit_missingness.py`: geração do perfil de ausências por fase.
-- `scripts/audit_missingness_patterns.py`: geração das assinaturas conjuntas de ausência.
-- `scripts/build_methodology_matrix.py`: geração da matriz descritiva por fase.
-- `scripts/audit_inde_columns.py`: auditoria das colunas INDE nas abas de desenvolvimento, sem abrir a aba de 2025.
-- `scripts/audit_transitions.py`: auditoria do pareamento e cobertura INDE, sem abrir o holdout.
-- `scripts/audit_student_overlap.py`: auditoria de sobreposição de estudantes entre as coortes de treino e validação.\n- `scripts/evaluate_group_split.py`: comparação de modelos com separação de estudantes entre treino e validação.
-- `tests/`: testes unitários das camadas de dados e auditoria.
+- Desenvolvimento: 2022→2023 (treino) e 2023→2024 (validação).
+- Avaliação final: 2024→2025, reservada e ainda não utilizada.
+- RA é usado somente para pareamento e agrupamento; nunca como preditor ou saída.
+- Dados brutos, nomes, RA e saídas individuais não devem ser versionados.
+- Nenhuma decisão sobre modelo, variável ou hiperparâmetro pode ser baseada no holdout.
+
+## Estrutura do projeto
+
+- `src/`: leitura, preparação, auditorias de qualidade, elegibilidade de preditores e métodos de avaliação.
+- `scripts/`: comandos reproduzíveis para preparação, auditorias e experimentos.
+- `tests/`: testes unitários das funções e das regras de governança.
+- `notebooks/`: fluxo analítico e apresentação dos experimentos.
+- `docs/data_dictionary.md`: dicionário, evidências de qualidade e decisões de preparação.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
-- `docs/data_dictionary.md`: dicionário conceitual, evidências da auditoria e regras de preparação.
-- `notebooks/`: seis notebooks que apresentam o fluxo exploratório, preparação, modelagem, MLflow, Quality Gate e monitoramento.
-- `pytest.ini`: configuração para descoberta consistente dos testes.
+- `docs/experiment_matrix.md`: matriz consolidada de experimentos, resultados e decisões.
 - `data/README.md`: instruções para armazenar os dados localmente.
+
+## Principais conclusões até aqui
+
+Os experimentos temporais, a divisão agrupada por estudante, o Group K-Fold e as correções históricas não demonstraram ganho consistente sobre a persistência do INDE atual. A persistência permanece como baseline principal. Os resultados e suas limitações estão consolidados em [Matriz de experimentos e decisões](docs/experiment_matrix.md).
+
+Essa conclusão é limitada aos dois períodos de desenvolvimento e não significa que nenhuma abordagem futura possa funcionar com dados adicionais, semântica confirmada e maior histórico.
 
 ## Preparação do ambiente local
 
@@ -48,62 +44,40 @@ pip install -r requirements.txt
 
 Coloque a planilha original em `data/raw/BASE DE DADOS PEDE - DATATHON.xlsx`. O arquivo original não deve ser versionado.
 
-Execute a preparação e as auditorias:
+## Execução dos testes
 
-```powershell
-python scripts/prepare_data.py
-python -m pytest -v
-python scripts/audit_phase_labels.py
-python scripts/audit_predictors_by_phase.py
-python scripts/build_predictor_eligibility.py
-python scripts/audit_missingness.py
-python scripts/audit_missingness_patterns.py
-python scripts/build_methodology_matrix.py
-python scripts/audit_inde_columns.py
-python scripts/audit_transitions.py
-python scripts/audit_student_overlap.py\npython scripts/evaluate_group_split.py
-```
-
-Os relatórios são agregados, não incluem RA ou nomes e excluem 2024 → 2025, reservado como teste temporal final. A matriz classifica apenas a cobertura observada do par INDE e a disponibilidade das variáveis; não confirma equivalência entre fases, aplicabilidade dos indicadores ou semântica das colunas INDE.
-
-## Estratégia inicial de avaliação
-
-A unidade analítica é uma transição estudante-ano. O RA é usado somente para relacionar registros entre anos e nunca como preditor. As features vêm exclusivamente do ano anterior; o alvo é o INDE do ano seguinte. O plano é reservar 2024 → 2025 como teste temporal final e comparar modelos com um baseline de persistência (INDE atual).
-
-## Privacidade e uso responsável
-
-Os dados de origem contêm informações de estudantes. Não publique a planilha, nomes, RA, registros individuais ou saídas que permitam reidentificação. A previsão é apoio à análise e não deve ser usada como diagnóstico ou decisão automática sobre estudantes.
-
-## Fluxo dos notebooks
-
-Consulte `notebooks/README.md` e execute os notebooks de 01 a 06, na ordem proposta. Eles importam as funções de `src/` e não devem duplicar regras de negócio. Os notebooks de modelagem, MLflow, Quality Gate e monitoramento são estruturas iniciais: métricas e decisões só devem ser consideradas válidas depois da execução com os dados locais e revisão dos resultados.
-
-## Próximas etapas
-
-1. Confirmar a semântica das colunas INDE e classificar a natureza das ausências.
-2. Avaliar a comparabilidade metodológica das fases sem inferir equivalências apenas pelos rótulos.
-3. Refinar a estratégia de validação e os candidatos no notebook 03.
-4. Registrar experimentos reproduzíveis no MLflow.
-5. Definir limites justificados para Quality Gate, inferência e monitoramento.
-
-
-## Avaliação agrupada complementar
-
-Para executar a validação cruzada por estudante (cinco folds), depois de preparar a base local:
+No ambiente local configurado:
 
 ```bash
+./.venv/Scripts/python.exe -m py_compile src/*.py scripts/*.py
+./.venv/Scripts/python.exe -m pytest -v
+```
+
+Última execução reportada: **70 testes aprovados**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
+
+## Execução dos experimentos principais
+
+```bash
+./.venv/Scripts/python.exe scripts/evaluate_group_split.py
 ./.venv/Scripts/python.exe scripts/evaluate_group_kfold.py
-```
-
-O relatório agregado e por fold será salvo em `data/processed/group_kfold_model_metrics.csv`. A rotina usa apenas 2022→2023 e 2023→2024; 2024→2025 continua reservado.
-
-
-## Experimento de correção histórica
-
-Para comparar persistência com correção pela média/mediana da variação histórica do INDE:
-
-```bash
 ./.venv/Scripts/python.exe scripts/evaluate_delta_adjustments.py
 ```
 
-Os relatórios temporal e Group K-Fold serão salvos em `data/processed/`. O experimento usa somente 2022→2023 e 2023→2024; 2024→2025 permanece reservado.
+Os relatórios agregados são gravados em `data/processed/`. Eles não devem conter RA, nomes ou registros individuais.
+
+## Notebooks
+
+Consulte [notebooks/README.md](notebooks/README.md) para a ordem e a finalidade de cada notebook. A execução dos notebooks exploratórios 01 e 02 foi reportada; os notebooks posteriores devem ser tratados conforme o estado de execução registrado no próprio roteiro. Não interpretar células não executadas como evidência experimental.
+
+## Pendências metodológicas
+
+1. Confirmar documentalmente a semântica das colunas INDE históricas e atuais.
+2. Classificar as ausências por indicador e fase.
+3. Esclarecer valores de indicadores acima de 10 com a fonte.
+4. Confirmar a disponibilidade de ITP/OE para a Fase 11.
+5. Validar a comparabilidade das fases ao longo do tempo.
+6. Congelar alvo, preditores, pipeline, baseline e critérios antes de autorizar a avaliação final.
+
+## Privacidade e uso responsável
+
+A base de origem contém informações de estudantes. Não publique a planilha, nomes, RA, registros individuais ou saídas que permitam reidentificação. Qualquer resultado deve ser interpretado como apoio à análise, com revisão humana e atenção às limitações de cobertura, semântica e comparabilidade.
