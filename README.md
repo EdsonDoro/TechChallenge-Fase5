@@ -16,7 +16,7 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 - `src/missingness_patterns.py`: assinaturas conjuntas de ausência por fase.
 - `src/methodology_matrix.py`: matriz descritiva de cobertura do INDE e disponibilidade das variáveis por fase.
 - `src/inde_audit.py`: auditoria das colunas INDE e comparação descritiva entre colunas da mesma aba (2022–2024).
-- `src/transition_audit.py`: auditoria agregada do pareamento longitudinal e cobertura do par INDE nos períodos de desenvolvimento.
+- `src/transition_audit.py`: auditoria agregada do pareamento longitudinal e cobertura do par INDE nos períodos de desenvolvimento.\n- `src/student_overlap_audit.py`: mede a sobreposição agregada de estudantes entre treino e validação, sem exportar RA.
 - `scripts/prepare_data.py`: execução da preparação e do Quality Gate inicial.
 - `scripts/audit_phase_labels.py`: auditoria dos rótulos e cobertura de INDE.
 - `scripts/audit_predictors_by_phase.py`: auditoria da cobertura e distribuição dos preditores por fase.
@@ -25,7 +25,7 @@ Estimar o INDE do estudante no ano seguinte usando somente informações dispon�
 - `scripts/audit_missingness_patterns.py`: geração das assinaturas conjuntas de ausência.
 - `scripts/build_methodology_matrix.py`: geração da matriz descritiva por fase.
 - `scripts/audit_inde_columns.py`: auditoria das colunas INDE nas abas de desenvolvimento, sem abrir a aba de 2025.
-- `scripts/audit_transitions.py`: auditoria do pareamento e cobertura INDE, sem abrir o holdout.
+- `scripts/audit_transitions.py`: auditoria do pareamento e cobertura INDE, sem abrir o holdout.\n- `scripts/audit_student_overlap.py`: auditoria de sobreposição de estudantes entre as coortes de treino e validação.
 - `tests/`: testes unitários das camadas de dados e auditoria.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
 - `docs/data_dictionary.md`: dicionário conceitual, evidências da auditoria e regras de preparação.
@@ -58,7 +58,7 @@ python scripts/audit_missingness.py
 python scripts/audit_missingness_patterns.py
 python scripts/build_methodology_matrix.py
 python scripts/audit_inde_columns.py
-python scripts/audit_transitions.py
+python scripts/audit_transitions.py\npython scripts/audit_student_overlap.py
 ```
 
 Os relatórios são agregados, não incluem RA ou nomes e excluem 2024 → 2025, reservado como teste temporal final. A matriz classifica apenas a cobertura observada do par INDE e a disponibilidade das variáveis; não confirma equivalência entre fases, aplicabilidade dos indicadores ou semântica das colunas INDE.
