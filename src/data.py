@@ -68,13 +68,18 @@ def _find_column(df: pd.DataFrame, names: Iterable[str]) -> str | None:
     return None
 
 
-def load_sheets(workbook: str | Path) -> dict[int, pd.DataFrame]:
-    """Carrega as quatro abas anuais, preservando colunas originais."""
+def load_sheets(workbook: str | Path, years: Iterable[int] | None = None) -> dict[int, pd.DataFrame]:
+    """Carrega somente os anos solicitados; por padrão, todas as abas."""
     workbook = Path(workbook)
     if not workbook.exists():
         raise FileNotFoundError(f"Planilha não encontrada: {workbook}")
+    selected_years = list(SHEETS) if years is None else list(years)
+    unknown = sorted(set(selected_years) - set(SHEETS))
+    if unknown:
+        raise ValueError(f"Anos sem aba configurada: {unknown}")
     result = {}
-    for year, sheet in SHEETS.items():
+    for year in selected_years:
+        sheet = SHEETS[year]
         df = pd.read_excel(workbook, sheet_name=sheet).copy()
         if "RA" not in df.columns:
             raise ValueError(f"A aba {sheet} não possui a coluna RA.")
@@ -123,7 +128,7 @@ def dataset_integrity_report(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
 
 
 def build_transition_dataset(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
-    """Cria pares t -> t+1; features vêm de t e alvo vem exclusivamente de t+1."""
+    """Cria pares consecutivos apenas entre os anos fornecidos; features vêm de t."""
     transitions = []
     years = sorted(sheets)
     for current_year, next_year in zip(years[:-1], years[1:]):
