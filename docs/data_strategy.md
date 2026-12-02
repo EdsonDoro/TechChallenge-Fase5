@@ -153,3 +153,15 @@ A validação temporal 2022→2023 (treino) e 2023→2024 (validação) pode con
 O script `scripts/audit_student_overlap.py` mede a interseção de estudantes nas coortes efetivamente elegíveis à avaliação: treino com INDE futuro numérico e validação com INDE atual e futuro numéricos. O relatório apresenta apenas contagens, percentuais de sobreposição e a união de estudantes; nenhum RA ou nome é exportado. A rotina carrega somente as abas 2022, 2023 e 2024. A aba 2025 não é aberta.
 
 A sobreposição deve ser interpretada em relação ao cenário de implantação. Se o objetivo também incluir prever para estudantes nunca vistos no treino, será necessária uma avaliação complementar com separação por grupos de RA, mantendo todos os registros de cada estudante em apenas uma partição. Essa avaliação responde a uma pergunta diferente da validação temporal de continuidade e não deve substituir silenciosamente a avaliação principal. A auditoria de sobreposição, por si só, não altera métricas, modelos ou partições.
+
+## Avaliação complementar com separação por estudante
+
+A validação temporal 2022→2023 para treino e 2023→2024 para validação mede a continuidade da previsão no tempo, mas parte dos estudantes aparece nos dois períodos. Como análise complementar, o script `scripts/evaluate_group_split.py` executa uma divisão agrupada por RA, sem permitir que um mesmo estudante esteja simultaneamente no treino e na validação.
+
+A rotina considera somente as coortes de desenvolvimento 2022→2023 e 2023→2024. Entre os estudantes elegíveis presentes nos dois períodos, uma divisão reprodutível (semente padrão 42) reserva 20% dos grupos para validação. Os estudantes restantes do período 2022→2023 formam o treino; estudantes exclusivos do treino podem ser mantidos no ajuste. A validação é formada apenas pelos estudantes compartilhados sorteados para o grupo de validação. Assim, estudantes exclusivos de 2023→2024 não são usados nessa avaliação complementar.
+
+O RA é utilizado somente para definir os grupos e verificar a disjunção; não é incluído nas variáveis preditoras nem exportado nos resultados. O relatório `group_split_model_metrics.csv` compara baseline de persistência, Random Forest completo, Random Forest restrito e Ridge restrito, informando tamanhos das amostras, quantidade de grupos, semente e proporção de validação. Imputação, codificação e escala são ajustadas exclusivamente no treino.
+
+Esta avaliação responde a uma pergunta diferente da validação temporal principal: como os modelos se comportam em estudantes não vistos durante o ajuste, dentro dos períodos de desenvolvimento disponíveis? Ela não substitui a validação temporal, não representa por si só generalização para qualquer nova turma ou ano e depende da composição da amostra compartilhada. A proporção de validação e a semente devem ser registradas ao interpretar ou reproduzir as métricas.
+
+O período 2024→2025 não participa da seleção dos grupos, do treino, da validação, de métricas ou de decisões. Continua reservado integralmente como holdout temporal final.
