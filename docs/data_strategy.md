@@ -203,3 +203,12 @@ Na avaliação temporal, média e mediana são estimadas exclusivamente nas tran
 Na avaliação complementar Group K-Fold, os estudantes compartilhados entre os dois períodos são separados em cinco folds. Em cada fold, a média e a mediana são recalculadas somente com a coorte de treino daquele fold (estudantes exclusivos de 2022→2023 e estudantes compartilhados alocados ao treino). A observação do período 2022→2023 de cada estudante validado é excluída do ajuste. O relatório `delta_adjustment_group_kfold_metrics.csv` contém métricas por fold e métricas agregadas out-of-fold.
 
 As correções são hipóteses exploratórias, não modelos aprovados. O critério de comparação principal continua sendo MAE, acompanhado de RMSE. Não se deve escolher uma correção com base em resultados do holdout. Ambas as rotinas descartam explicitamente períodos diferentes dos dois períodos de desenvolvimento; 2024→2025 permanece reservado e não é lido para estimar parâmetros, selecionar métodos ou calcular métricas. Resultados numéricos serão documentados após execução local e revisão.
+
+
+## Resultados consolidados da investigação preditiva
+
+A matriz completa de experimentos, com métricas e decisões, está em [docs/experiment_matrix.md](experiment_matrix.md). Em síntese, a persistência do INDE atual permaneceu como a melhor referência pelo MAE nas avaliações temporais e agrupadas. Os modelos Ridge, Random Forest completo/restrito, modelos de resíduos e correções globais pela média/mediana não apresentaram ganho consistente que justifique sua promoção.
+
+Na validação temporal 2023→2024, a persistência obteve MAE 0,6360 e RMSE 0,8210. A correção pela média histórica obteve MAE 0,6365 e RMSE 0,8199; a correção pela mediana, MAE 0,6361 e RMSE 0,8205. No Group K-Fold por estudante (434 estudantes, cinco folds), a persistência obteve MAE OOF 0,6255 e RMSE OOF 0,8100, contra MAE 0,6263 da correção pela média e 0,6257 da mediana. Portanto, as correções históricas não foram selecionadas.
+
+A decisão metodológica atual é manter a persistência como baseline principal e não promover um modelo supervisionado. Essa decisão é restrita aos dois períodos de desenvolvimento disponíveis; não demonstra impossibilidade de modelos futuros com dados adicionais ou melhor documentação da fonte. O holdout 2024→2025 continua reservado e não pode ser usado para alterar esta decisão antes da avaliação final autorizada.
