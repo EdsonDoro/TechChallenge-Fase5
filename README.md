@@ -85,3 +85,14 @@ Consulte `notebooks/README.md` e execute os notebooks de 01 a 06, na ordem propo
 3. Refinar a estratégia de validação e os candidatos no notebook 03.
 4. Registrar experimentos reproduzíveis no MLflow.
 5. Definir limites justificados para Quality Gate, inferência e monitoramento.
+
+
+## Avaliação agrupada complementar
+
+Para executar a validação cruzada por estudante (cinco folds), depois de preparar a base local:
+
+```bash
+./.venv/Scripts/python.exe scripts/evaluate_group_kfold.py
+```
+
+O relatório agregado e por fold será salvo em `data/processed/group_kfold_model_metrics.csv`. A rotina usa apenas 2022→2023 e 2023→2024; 2024→2025 continua reservado.
