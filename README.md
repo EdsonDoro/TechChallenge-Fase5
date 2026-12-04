@@ -56,19 +56,21 @@ No ambiente local configurado:
 
 Última execução local reportada: **84 testes aprovados** (18,88 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
 
-## Execução dos experimentos principais
+## Execução reproduzível
+
+Com o ambiente virtual ativo e a planilha local em `data/raw/BASE DE DADOS PEDE - DATATHON.xlsx`, execute a preparação e a comparação principal:
 
 ```bash
-./.venv/Scripts/python.exe scripts/evaluate_group_split.py
-./.venv/Scripts/python.exe scripts/evaluate_group_kfold.py
-./.venv/Scripts/python.exe scripts/evaluate_delta_adjustments.py
+python scripts/prepare_data.py --workbook "data/raw/BASE DE DADOS PEDE - DATATHON.xlsx"
+python scripts/train_models.py
+python -m pytest -v
 ```
 
-Os relatórios agregados são gravados em `data/processed/`. Eles não devem conter RA, nomes ou registros individuais.
+A preparação carrega somente 2022, 2023 e 2024. O treino usa 2022→2023 e a validação usa 2023→2024. O holdout 2024→2025 permanece reservado e não é utilizado. Os experimentos complementares já realizados estão consolidados em [docs/experiment_matrix.md](docs/experiment_matrix.md); não é necessário repetir todas as auditorias exploratórias para reproduzir a conclusão principal.
 
 ## Notebooks
 
-Consulte [notebooks/README.md](notebooks/README.md) para a ordem e a finalidade de cada notebook. A execução dos notebooks exploratórios 01 e 02 foi reportada; os notebooks posteriores devem ser tratados conforme o estado de execução registrado no próprio roteiro. Não interpretar células não executadas como evidência experimental.
+Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas e regras de execução. Os notebooks 03 a 06 precisam ser executados integralmente no ambiente local final; células sem execução/saída não são evidência de resultado.
 
 ## Pendências metodológicas
 
