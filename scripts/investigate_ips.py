@@ -47,7 +47,21 @@ def load(path):
         frames.append(part)
     return pd.concat(frames, ignore_index=True)
 
-def main():
+
+def markdown_table(frame):
+    """Renderiza tabela Markdown sem depender do pacote opcional tabulate."""
+    table = frame.copy()
+    headers = [str(col) for col in table.columns]
+    rows = [[str(value) for value in row] for row in table.itertuples(index=False, name=None)]
+    def clean(value):
+        return value.replace("|", "\\|").replace("\\n", " ")
+    lines = [
+        "| " + " | ".join(clean(value) for value in headers) + " |",
+        "| " + " | ".join("---" for _ in headers) + " |",
+    ]
+    lines.extend("| " + " | ".join(clean(value) for value in row) + " |" for row in rows)
+    return "\\n".join(lines)
+\ndef main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workbook", default="data/raw/BASE DE DADOS PEDE - DATATHON.xlsx")
     p.add_argument("--output-dir", default="data/processed")
@@ -119,11 +133,11 @@ def main():
 - IPS ausente: {int(data.IPS.isna().sum())}.
 
 ## Distribuição por ano e fase sintática
-{summary.round(4).to_markdown(index=False)}
+{markdown_table(summary.round(4))}
 
 ## Evolução pareada
 Os pares exigem RA e IPS preenchidos nos dois anos; os tamanhos podem diferir das coortes dos experimentos de INDE.
-{paired.round(4).to_markdown(index=False)}
+{markdown_table(paired.round(4))}
 
 ## Limites de interpretação
 As diferenças podem refletir distribuição, composição das turmas, coleta, codificação ou outros fatores não identificáveis nesta auditoria. Os resultados não confirmam mudança de fórmula, escala ou significado do IPS. Não aplicar clipping, normalização corretiva ou imputação sem documentação da fonte. Não inferir progressão/retenção ou equivalência curricular pelos códigos.
