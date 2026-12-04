@@ -109,3 +109,12 @@ A análise preserva os rótulos brutos de `fase_original`; não agrupa ALFA com 
 **Proteção do holdout:** `scripts/prepare_data.py` foi restringido explicitamente às abas PEDE2022, PEDE2023 e PEDE2024. Assim, a preparação usada nesta investigação não carrega PEDE2025 nem constrói a transição 2024→2025. A análise de estabilidade também mantém a partição reservada fora dos cálculos. Arquivos processados antigos que contenham a transição 2024→2025 não devem ser usados nesta etapa; a execução restrita deve regenerar a base de desenvolvimento.
 
 A decomposição por fase é descritiva. Cobertura incompleta altera o conjunto de observações usado em cada estatística; médias calculadas sobre registros preenchidos não representam necessariamente a coorte inteira. Não classificar ausência como estrutural, não aplicável ou falha de coleta sem documentação da fonte. Nenhum relatório exporta RA ou nomes.
+
+
+## 11. Auditoria direcionada de qualidade dos indicadores
+
+O módulo `src/indicator_quality.py`, executado por `scripts/audit_indicator_anomalies.py`, gera dois relatórios agregados: `indicator_quality_profile.csv` e `indicator_anomalies.csv`. O perfil apresenta cobertura, quantidade e proporção de zeros entre valores preenchidos, média, desvio-padrão, mediana, percentis 10 e 90, mínimo e máximo por período, rótulo original de fase e indicador. A auditoria de anomalias quantifica zeros, valores negativos e valores acima de 10.
+
+A faixa [0, 10] é uma regra de triagem exploratória para indicadores e INDE, não uma afirmação de que todo valor fora dela seja erro. Os valores são preservados; não há clipping, imputação, conversão de zero em ausente ou exclusão automática. A auditoria não determina se zeros são resultados válidos, ausência de avaliação ou convenção de preenchimento. Essa classificação depende de documentação da fonte.
+
+A comparação por fase usa o rótulo original disponível, sem equiparar fases entre anos. Os relatórios não incluem RA ou nomes. A partição 2024→2025 é excluída pela rotina de desenvolvimento e permanece reservada. As estatísticas são descritivas, não testes de hipótese nem evidência causal.
