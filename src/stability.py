@@ -4,14 +4,14 @@ from __future__ import annotations
 import pandas as pd
 
 from src.data import categorical_feature_columns, feature_columns
-from src.modeling import temporal_partitions
+from src.modeling import development_partitions
 
 
 def analyze_temporal_stability(
     df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Compara 2022→23 e 2023→24; o teste 2024→25 não participa dos cálculos."""
-    train, validation, _reserved_test = temporal_partitions(df)
+    train, validation = development_partitions(df)
 
     numeric = feature_columns(train)
     numeric = [c for c in numeric if c not in {"RA", "variacao_INDE"}]
@@ -91,7 +91,7 @@ def analyze_indicators_by_original_phase(
     df: pd.DataFrame,
 ) -> pd.DataFrame:
     """Resume indicadores por período e rótulo bruto da fase, sem equivalência presumida."""
-    train, validation, _reserved_test = temporal_partitions(df)
+    train, validation = development_partitions(df)
     phase_col = "fase_original" if "fase_original" in df.columns else "fase"
     indicators = [
         column for column in [
