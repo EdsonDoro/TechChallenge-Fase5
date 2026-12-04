@@ -9,7 +9,9 @@ from src.data import (
     load_sheets,
     validate_transition_dataset,
     longitudinal_phase_diagnostics,
-    raw_phase_code_diagnostics,\n    paired_inde_diagnostics,\n    indicator_coverage_diagnostics,
+    raw_phase_code_diagnostics,
+    paired_inde_diagnostics,
+    indicator_coverage_diagnostics,
 )
 from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors
 
@@ -25,13 +27,17 @@ def main():
     transitions = build_transition_dataset(sheets)
     issues = validate_transition_dataset(transitions)
     if issues:
-        raise SystemExit("Quality gate bloqueou a execução:\n- " + "\n- ".join(issues))
+        raise SystemExit("Quality gate bloqueou a execução:
+- " + "
+- ".join(issues))
 
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
     phase_metrics, error_distribution = evaluate_phase_errors(transitions)
     phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)
-    raw_phase_codes = raw_phase_code_diagnostics(transitions)\n    paired_inde = paired_inde_diagnostics(transitions)\n    indicator_coverage = indicator_coverage_diagnostics(transitions)
+    raw_phase_codes = raw_phase_code_diagnostics(transitions)
+    paired_inde = paired_inde_diagnostics(transitions)
+    indicator_coverage = indicator_coverage_diagnostics(transitions)
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -42,23 +48,39 @@ def main():
     error_distribution.to_csv(output / "distribuicao_erros.csv", index=False)
     phase_transitions.to_csv(output / "transicoes_fase.csv", index=False)
     inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
-    raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)\n    paired_inde.to_csv(output / "inde_pareado_por_fase.csv", index=False)\n    indicator_coverage.to_csv(output / "cobertura_indicadores_por_ano_fase.csv", index=False)
+    raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)
+    paired_inde.to_csv(output / "inde_pareado_por_fase.csv", index=False)
+    indicator_coverage.to_csv(output / "cobertura_indicadores_por_ano_fase.csv", index=False)
 
-    print("\nMétricas — validação 2023→2024")
+    print("
+Métricas — validação 2023→2024")
     print(metrics.to_string(index=False))
-    print("\nExperimentos restritos")
+    print("
+Experimentos restritos")
     print(restricted.to_string(index=False))
-    print("\nMétricas por fase de origem")
+    print("
+Métricas por fase de origem")
     print(phase_metrics.to_string(index=False))
-    print("\nDistribuição agregada dos erros")
+    print("
+Distribuição agregada dos erros")
     print(error_distribution.to_string(index=False))
-    print("\nTransições entre fases")
+    print("
+Transições entre fases")
     print(phase_transitions.to_string(index=False))
-    print("\nINDE pareado — mesmos registros com valores inicial e final")\n    print(paired_inde.to_string(index=False))\n    print("\nCobertura de indicadores por ano e fase de origem")\n    print(indicator_coverage.to_string(index=False))\n    print("\nAuditoria dos códigos brutos de fase")
+    print("
+INDE pareado — mesmos registros com valores inicial e final")
+    print(paired_inde.to_string(index=False))
+    print("
+Cobertura de indicadores por ano e fase de origem")
+    print(indicator_coverage.to_string(index=False))
+    print("
+Auditoria dos códigos brutos de fase")
     print(raw_phase_codes.to_string(index=False))
-    print("\nDistribuição do INDE por fase canônica (origem/destino)")
+    print("
+Distribuição do INDE por fase canônica (origem/destino)")
     print(inde_distributions.to_string(index=False))
-    print(f"\nRelatórios agregados gravados em: {output.resolve()}")
+    print(f"
+Relatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
 
 
