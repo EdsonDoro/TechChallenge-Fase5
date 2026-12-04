@@ -99,3 +99,13 @@ A diferença entre a coorte da fase e o número de pares completos é esperada q
 6. Congelar alvo, coorte, baseline, features, pipeline e critérios antes de qualquer avaliação final.
 
 Nenhum resultado deste documento utiliza a aba PEDE2025. A avaliação final 2024→2025 depende de autorização explícita após o congelamento metodológico.
+
+## 10. Estabilidade dos indicadores por fase original
+
+A rotina `scripts/analyze_stability.py` também gera `temporal_indicators_by_original_phase.csv`. O relatório resume, por período e rótulo original da fase, o tamanho da coorte, cobertura, média, desvio-padrão, mediana, percentis 10 e 90, mínimo, máximo e quantidade de zeros para cada indicador disponível, além de INDE atual e futuro.
+
+A análise preserva os rótulos brutos de `fase_original`; não agrupa ALFA com FASE 0 nem presume equivalência entre códigos de anos diferentes. Os resultados devem ser interpretados somente dentro de cada rótulo/período. A presença de diferenças entre rótulos não constitui comparação curricular válida.
+
+**Proteção do holdout:** `scripts/prepare_data.py` foi restringido explicitamente às abas PEDE2022, PEDE2023 e PEDE2024. Assim, a preparação usada nesta investigação não carrega PEDE2025 nem constrói a transição 2024→2025. A análise de estabilidade também mantém a partição reservada fora dos cálculos. Arquivos processados antigos que contenham a transição 2024→2025 não devem ser usados nesta etapa; a execução restrita deve regenerar a base de desenvolvimento.
+
+A decomposição por fase é descritiva. Cobertura incompleta altera o conjunto de observações usado em cada estatística; médias calculadas sobre registros preenchidos não representam necessariamente a coorte inteira. Não classificar ausência como estrutural, não aplicável ou falha de coleta sem documentação da fonte. Nenhum relatório exporta RA ou nomes.
