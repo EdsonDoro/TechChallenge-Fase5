@@ -23,6 +23,7 @@ Investigar se é possível estimar o INDE do estudante no ano seguinte usando so
 - `docs/data_dictionary.md`: dicionário, evidências de qualidade e decisões de preparação.
 - `docs/data_strategy.md`: definição do problema, alvo, preditores e riscos metodológicos.
 - `docs/experiment_matrix.md`: matriz consolidada de experimentos, resultados e decisões.
+- `docs/longitudinal_findings.md`: achados recentes de erros por fase, distribuição dos erros e limitações da normalização.
 - `data/README.md`: instruções para armazenar os dados localmente.
 
 ## Principais conclusões até aqui
@@ -53,7 +54,7 @@ No ambiente local configurado:
 ./.venv/Scripts/python.exe -m pytest -v
 ```
 
-Última execução reportada: **70 testes aprovados**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
+Última execução local reportada: **84 testes aprovados** (18,88 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
 
 ## Execução dos experimentos principais
 
