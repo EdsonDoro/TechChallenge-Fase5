@@ -8,6 +8,8 @@ from src.data import (
     feature_columns,
     persistence_baseline_report,
     longitudinal_phase_diagnostics,
+    normalize_phase,
+    raw_phase_code_diagnostics,
     validate_transition_dataset,
 )
 
@@ -122,3 +124,37 @@ def test_longitudinal_phase_diagnostics_returns_aggregates_without_identifiers()
     assert {"media", "mediana", "p25", "p75"}.issubset(distributions.columns)
     assert "RA" not in transitions.columns
     assert "RA" not in distributions.columns
+
+
+
+@pytest.mark.parametrize(("raw", "expected"), [
+    ("1A", "FASE 1"), ("1B", "FASE 1"), ("FASE 1", "FASE 1"),
+    (" 2l ", "FASE 2"), ("7E", "FASE 7"), ("ALFA", "ALFA"),
+    ("modalidade especial", "MODALIDADE ESPECIAL"), (None, pd.NA),
+])
+def test_normalize_phase_codes(raw, expected):
+    result = normalize_phase(raw)
+    if expected is pd.NA:
+        assert pd.isna(result)
+    else:
+        assert result == expected
+
+
+def test_transition_preserves_raw_phase_codes_and_maps_canonical_phase():
+    sheets = _sample_sheets()
+    sheets[2022].loc[0, "Fase"] = "2A"
+    sheets[2023].loc[0, "Fase"] = "3C"
+    data = build_transition_dataset(sheets)
+    assert data.loc[0, "fase_original"] == "2A"
+    assert data.loc[0, "fase"] == "FASE 2"
+    assert data.loc[0, "fase_futura_original"] == "3C"
+    assert data.loc[0, "fase_futura"] == "FASE 3"
+
+
+def test_raw_phase_code_diagnostics_are_aggregated():
+    from src.data import raw_phase_code_diagnostics
+
+    data = build_transition_dataset(_sample_sheets())
+    audit = raw_phase_code_diagnostics(data)
+    assert {"codigo_original", "fase_canonica", "n_estudantes", "papel_fase"}.issubset(audit.columns)
+    assert "RA" not in audit.columns
