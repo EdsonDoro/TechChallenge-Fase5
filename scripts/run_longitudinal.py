@@ -35,6 +35,7 @@ def main():
     error_distribution.to_csv(output / "distribuicao_erros.csv", index=False)
     phase_transitions.to_csv(output / "transicoes_fase.csv", index=False)
     inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
+    raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)
 
     print("\nMétricas — validação 2023→2024")
     print(metrics.to_string(index=False))
