@@ -63,7 +63,33 @@ As transições observadas mostram progressão, permanência e alguns saltos ent
 - A seleção da coluna INDE por nome/ano e preenchimento continua operacional e provisória; a auditoria de colunas mostrou diferenças entre campos históricos e campos selecionados.
 - Fases com amostras pequenas têm métricas instáveis e devem ser apresentadas com o tamanho da amostra.
 
-## 7. Decisões e próximos passos
+## 7. Erros por faixa do INDE inicial
+
+A validação 2023→2024 foi segmentada em cinco faixas do INDE inicial. As faixas são descritivas e não representam níveis oficiais de desempenho.
+
+| Faixa do INDE inicial | n | MAE baseline | MAE Random Forest |
+|---|---:|---:|---:|
+| <6 | 42 | **0,7601** | 0,8320 |
+| 6–<7 | 152 | 0,7001 | **0,6925** |
+| 7–<8 | 300 | **0,6318** | 0,6484 |
+| 8–<9 | 172 | **0,5629** | 0,5744 |
+| 9–10 | 12 | 0,5411 | **0,4841** |
+
+O baseline apresenta menor MAE em três das cinco faixas. A Random Forest tem vantagens pequenas em 6–<7 e 9–10; esta última contém somente 12 registros. Na faixa <6, o RF apresenta erro maior. Portanto, a segmentação não sustenta a adoção de um modelo diferente por faixa: seria necessária validação adicional, com amostras adequadas e protocolo definido previamente.
+
+A direção do erro também muda entre faixas e modelos. Isso recomenda monitorar viés por segmento, mas não autoriza correções automáticas ou decisões individuais.
+
+## 8. Diagnóstico de cobertura e pareamento do INDE
+
+A análise pareada considera apenas registros com INDE inicial e final disponíveis simultaneamente. Na transição 2023→2024, os números de pares completos por fase foram: ALFA 174, FASE 1 138, FASE 2 153, FASE 3 94, FASE 4 64, FASE 5 41 e FASE 6 14. A FASE 7 não possui INDE inicial disponível nos 11 registros de origem, portanto não há pares completos para essa fase.
+
+Na transição 2022→2023, a cobertura de IPP foi 0% em todas as fases de origem (total de 570 registros). Esse padrão indica indisponibilidade sistemática do campo nesse recorte, mas, sem documentação da fonte, não permite concluir se o indicador não era aplicável ou se não foi coletado.
+
+Na transição 2023→2024, a FASE 7 de origem (11 registros) não apresenta IDA, IEG, IPP, IPV nem INDE inicial. Na FASE 4, três dos 67 registros não têm IPS nem INDE inicial (cobertura de 95,52%). Esses números devem ser mantidos como diagnóstico de cobertura; não imputar zero nem classificar a causa da ausência sem evidência documental.
+
+A diferença entre a coorte da fase e o número de pares completos é esperada quando algum dos dois valores de INDE está ausente. As médias pareadas e as distribuições não pareadas não devem ser comparadas como se tivessem necessariamente o mesmo denominador.
+
+## 9. Decisões e próximos passos
 
 1. Manter a persistência como referência e não promover Ridge ou Random Forest com os resultados atuais.
 2. Solicitar confirmação documental à instituição sobre a semântica das colunas INDE usadas em cada aba.
