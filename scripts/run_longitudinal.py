@@ -13,7 +13,7 @@ from src.data import (
     paired_inde_diagnostics,
     indicator_coverage_diagnostics,
 )
-from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors
+from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors, evaluate_error_by_inde_band
 
 
 def main():
@@ -32,6 +32,7 @@ def main():
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
     phase_metrics, error_distribution = evaluate_phase_errors(transitions)
+    error_by_inde_band = evaluate_error_by_inde_band(transitions)
     phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)
     raw_phase_codes = raw_phase_code_diagnostics(transitions)
     paired_inde = paired_inde_diagnostics(transitions)
@@ -44,6 +45,7 @@ def main():
     restricted.to_csv(output / "experimentos_restritos.csv", index=False)
     phase_metrics.to_csv(output / "metricas_por_fase.csv", index=False)
     error_distribution.to_csv(output / "distribuicao_erros.csv", index=False)
+    error_by_inde_band.to_csv(output / "erros_por_faixa_inde.csv", index=False)
     phase_transitions.to_csv(output / "transicoes_fase.csv", index=False)
     inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
     raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)
@@ -56,6 +58,8 @@ def main():
     print(restricted.to_string(index=False))
     print("\\nMétricas por fase de origem")
     print(phase_metrics.to_string(index=False))
+    print("\\nErros por faixa de INDE inicial (validação 2023→2024)")
+    print(error_by_inde_band.to_string(index=False))
     print("\\nDistribuição agregada dos erros")
     print(error_distribution.to_string(index=False))
     print("\\nTransições entre fases")
