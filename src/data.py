@@ -335,6 +335,70 @@ def longitudinal_phase_diagnostics(df: pd.DataFrame):
 
 
 
+
+def paired_inde_diagnostics(df: pd.DataFrame) -> pd.DataFrame:
+    """Compara INDE inicial/final somente nos mesmos registros completos, em agregado."""
+    required = {"ano_referencia", "ano_alvo", "fase", "INDE_atual", "INDE_futuro"}
+    missing = sorted(required - set(df.columns))
+    if missing:
+        raise ValueError(f"Colunas necessárias ao diagnóstico pareado ausentes: {missing}")
+
+    data = df.copy()
+    data["INDE_atual"] = _numeric(data["INDE_atual"])
+    data["INDE_futuro"] = _numeric(data["INDE_futuro"])
+    data = data.dropna(subset=["fase", "INDE_atual", "INDE_futuro"]).copy()
+    data["variacao_pareada"] = data["INDE_futuro"] - data["INDE_atual"]
+    rows = []
+    for (year_from, year_to, phase), group in data.groupby(
+        ["ano_referencia", "ano_alvo", "fase"], sort=True
+    ):
+        delta = group["variacao_pareada"]
+        rows.append({
+            "ano_referencia": year_from,
+            "ano_alvo": year_to,
+            "fase_origem": str(phase),
+            "n_pares_completos": int(len(group)),
+            "inde_inicial_medio": float(group["INDE_atual"].mean()),
+            "inde_final_medio": float(group["INDE_futuro"].mean()),
+            "variacao_media_pareada": float(delta.mean()),
+            "variacao_mediana_pareada": float(delta.median()),
+            "desvio_padrao_variacao": float(delta.std()) if len(delta) > 1 else float("nan"),
+            "p25_variacao": float(delta.quantile(.25)),
+            "p75_variacao": float(delta.quantile(.75)),
+        })
+    return pd.DataFrame(rows)
+
+
+def indicator_coverage_diagnostics(df: pd.DataFrame) -> pd.DataFrame:
+    """Mede preenchimento por ano e fase de origem; não infere motivo da ausência."""
+    required = {"ano_referencia", "ano_alvo", "fase"}
+    missing = sorted(required - set(df.columns))
+    if missing:
+        raise ValueError(f"Colunas necessárias à cobertura ausentes: {missing}")
+
+    measures = [c for c in INDICATORS + ["INDE_atual", "INDE_futuro"] if c in df.columns]
+    data = df.copy()
+    data["fase"] = data["fase"].astype("string").str.strip().replace("", pd.NA)
+    rows = []
+    for (year_from, year_to, phase), group in data.groupby(
+        ["ano_referencia", "ano_alvo", "fase"], dropna=False, sort=True
+    ):
+        for column in measures:
+            values = _numeric(group[column])
+            filled = int(values.notna().sum())
+            total = int(len(group))
+            rows.append({
+                "ano_referencia": year_from,
+                "ano_alvo": year_to,
+                "fase_origem": str(phase) if pd.notna(phase) else "FASE_NAO_INFORMADA",
+                "variavel": column,
+                "n_coorte": total,
+                "n_preenchidos": filled,
+                "n_ausentes": total - filled,
+                "cobertura_pct": round(filled / total * 100, 2) if total else float("nan"),
+            })
+    return pd.DataFrame(rows)
+
 def raw_phase_code_diagnostics(df: pd.DataFrame) -> pd.DataFrame:
     """Auditoria agregada dos códigos brutos e sua fase canônica; sem identificadores."""
     rows = []
