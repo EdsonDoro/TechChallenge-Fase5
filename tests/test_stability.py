@@ -58,3 +58,15 @@ def test_indicators_by_original_phase_preserves_raw_labels_and_excludes_holdout(
     assert row["n_coorte"] == 10
     assert row["n_preenchidos"] == 10
     assert row["cobertura_pct"] == 100.0
+
+def test_stability_runs_without_final_holdout_period():
+    from src.stability import analyze_indicators_by_original_phase
+
+    data = _data()
+    development = data.loc[data["ano_alvo"].isin([2023, 2024])].copy()
+    distributions, shifts, phases = analyze_temporal_stability(development)
+    by_phase = analyze_indicators_by_original_phase(development)
+
+    assert set(distributions["periodo"]) == {"treino_2022_2023", "validacao_2023_2024"}
+    assert set(phases["periodo"]) == {"treino_2022_2023", "validacao_2023_2024"}
+    assert set(by_phase["periodo"]) == {"treino_2022_2023", "validacao_2023_2024"}
