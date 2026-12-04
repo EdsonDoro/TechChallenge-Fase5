@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from src.data import build_transition_dataset, load_sheets, validate_transition_dataset, longitudinal_phase_diagnostics
+from src.data import (build_transition_dataset, load_sheets, validate_transition_dataset,\n                      longitudinal_phase_diagnostics, raw_phase_code_diagnostics)
 from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors
 
 
@@ -24,7 +24,7 @@ def main():
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
     phase_metrics, error_distribution = evaluate_phase_errors(transitions)
-    phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)
+    phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)\n    raw_phase_codes = raw_phase_code_diagnostics(transitions)
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -47,7 +47,7 @@ def main():
     print(error_distribution.to_string(index=False))
     print("\nTransições entre fases")
     print(phase_transitions.to_string(index=False))
-    print("\nDistribuição do INDE por fase (origem/destino)")
+    print("\nAuditoria dos códigos brutos de fase")\n    print(raw_phase_codes.to_string(index=False))\n    print("\nDistribuição do INDE por fase canônica (origem/destino)")
     print(inde_distributions.to_string(index=False))
     print(f"\nRelatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
