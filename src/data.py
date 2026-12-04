@@ -31,6 +31,26 @@ def _norm(value: object) -> str:
     return re.sub(r"\s+", " ", str(value).strip()).casefold()
 
 
+def normalize_phase(value: object):
+    """Mapeia códigos de turma para a fase educacional, preservando ausências.
+
+    Exemplos: '1A', '1B' e 'FASE 1' -> 'FASE 1'; 'ALFA' -> 'ALFA'.
+    Códigos não reconhecidos são mantidos em maiúsculas para auditoria,
+    em vez de serem descartados ou associados arbitrariamente.
+    """
+    if pd.isna(value):
+        return pd.NA
+    raw = re.sub(r"\\s+", " ", str(value).strip()).upper()
+    if not raw:
+        return pd.NA
+    if raw in {"ALFA", "ALPHA"}:
+        return "ALFA"
+    match = re.fullmatch(r"(?:FASE\\s*)?(\\d+)\\s*[A-Z]?", raw)
+    if match:
+        return f"FASE {int(match.group(1))}"
+    return raw
+
+
 def _numeric(series: pd.Series) -> pd.Series:
     """Converte números e datas Excel anômalas sem imputar valores."""
     if pd.api.types.is_numeric_dtype(series):
@@ -163,18 +183,20 @@ def build_transition_dataset(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
             if not col:
                 features[canonical] = pd.NA
             elif canonical == "fase":
-                # Preserva rótulos como Alfa, 7E e modalidades; não os reduz a números.
-                features[canonical] = current[col].astype("string").str.strip().replace("", pd.NA)
+                raw_phase = current[col].astype("string").str.strip().replace("", pd.NA)
+                features["fase_original"] = raw_phase
+                features[canonical] = raw_phase.map(normalize_phase).astype("string")
             else:
                 features[canonical] = _numeric(current[col])
 
         target = future[["RA"]].copy()
         target["INDE_futuro"] = _numeric(future[target_inde])
         future_phase_col = _find_column(future, ALIASES["fase"])
-        target["fase_futura"] = (
+        target["fase_futura_original"] = (
             future[future_phase_col].astype("string").str.strip().replace("", pd.NA)
             if future_phase_col else pd.NA
         )
+        target["fase_futura"] = target["fase_futura_original"].map(normalize_phase).astype("string")
         merged = features.merge(target, on="RA", how="inner", validate="one_to_one")
         merged = merged.dropna(subset=["INDE_futuro"]).copy()
         merged["variacao_INDE"] = merged["INDE_futuro"] - merged["INDE_atual"]
@@ -315,3 +337,26 @@ def longitudinal_phase_diagnostics(df: pd.DataFrame):
                     "p75": float(values.quantile(.75)) if len(values) else float("nan"),
                 })
     return transitions, pd.DataFrame(distribution_rows)
+
+
+
+def raw_phase_code_diagnostics(df: pd.DataFrame) -> pd.DataFrame:
+    """Auditoria agregada dos códigos brutos e sua fase canônica; sem identificadores."""
+    rows = []
+    for raw_col, canonical_col, role in [
+        ("fase_original", "fase", "origem"),
+        ("fase_futura_original", "fase_futura", "destino"),
+    ]:
+        if raw_col not in df.columns or canonical_col not in df.columns:
+            continue
+        subset = df[["ano_referencia", "ano_alvo", raw_col, canonical_col]].copy()
+        subset = subset.dropna(subset=[raw_col])
+        grouped = subset.groupby(
+            ["ano_referencia", "ano_alvo", raw_col, canonical_col], dropna=False
+        ).size().reset_index(name="n_estudantes")
+        grouped["papel_fase"] = role
+        grouped = grouped.rename(columns={
+            raw_col: "codigo_original", canonical_col: "fase_canonica"
+        })
+        rows.append(grouped)
+    return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
