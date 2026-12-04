@@ -54,14 +54,15 @@ def markdown_table(frame):
     headers = [str(col) for col in table.columns]
     rows = [[str(value) for value in row] for row in table.itertuples(index=False, name=None)]
     def clean(value):
-        return value.replace("|", "\\|").replace("\\n", " ")
+        return value.replace("|", "\\|").replace("\n", " ")
     lines = [
         "| " + " | ".join(clean(value) for value in headers) + " |",
         "| " + " | ".join("---" for _ in headers) + " |",
     ]
     lines.extend("| " + " | ".join(clean(value) for value in row) + " |" for row in rows)
-    return "\\n".join(lines)
-\ndef main():
+    return "\n".join(lines)
+
+def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workbook", default="data/raw/BASE DE DADOS PEDE - DATATHON.xlsx")
     p.add_argument("--output-dir", default="data/processed")
