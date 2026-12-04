@@ -4,7 +4,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from src.data import (build_transition_dataset, load_sheets, validate_transition_dataset,\n                      longitudinal_phase_diagnostics, raw_phase_code_diagnostics)
+from src.data import (
+    build_transition_dataset,
+    load_sheets,
+    validate_transition_dataset,
+    longitudinal_phase_diagnostics,
+    raw_phase_code_diagnostics,
+)
 from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors
 
 
@@ -19,12 +25,13 @@ def main():
     transitions = build_transition_dataset(sheets)
     issues = validate_transition_dataset(transitions)
     if issues:
-        raise SystemExit("Quality gate bloqueou a execução:\n- " + "\n- ".join(issues))
+        raise SystemExit("Quality gate bloqueou a execução:\\n- " + "\\n- ".join(issues))
 
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
     phase_metrics, error_distribution = evaluate_phase_errors(transitions)
-    phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)\n    raw_phase_codes = raw_phase_code_diagnostics(transitions)
+    phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)
+    raw_phase_codes = raw_phase_code_diagnostics(transitions)
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -37,19 +44,21 @@ def main():
     inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
     raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)
 
-    print("\nMétricas — validação 2023→2024")
+    print("\\nMétricas — validação 2023→2024")
     print(metrics.to_string(index=False))
-    print("\nExperimentos restritos")
+    print("\\nExperimentos restritos")
     print(restricted.to_string(index=False))
-    print("\nMétricas por fase de origem")
+    print("\\nMétricas por fase de origem")
     print(phase_metrics.to_string(index=False))
-    print("\nDistribuição agregada dos erros")
+    print("\\nDistribuição agregada dos erros")
     print(error_distribution.to_string(index=False))
-    print("\nTransições entre fases")
+    print("\\nTransições entre fases")
     print(phase_transitions.to_string(index=False))
-    print("\nAuditoria dos códigos brutos de fase")\n    print(raw_phase_codes.to_string(index=False))\n    print("\nDistribuição do INDE por fase canônica (origem/destino)")
+    print("\\nAuditoria dos códigos brutos de fase")
+    print(raw_phase_codes.to_string(index=False))
+    print("\\nDistribuição do INDE por fase canônica (origem/destino)")
     print(inde_distributions.to_string(index=False))
-    print(f"\nRelatórios agregados gravados em: {output.resolve()}")
+    print(f"\\nRelatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
 
 
