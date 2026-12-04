@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 from src.data import validate_transition_dataset
-from src.stability import analyze_temporal_stability
+from src.stability import (analyze_indicators_by_original_phase,\n                            analyze_temporal_stability)
 
 
 def main() -> None:
@@ -27,17 +27,17 @@ def main() -> None:
     if issues:
         raise SystemExit("QUALITY GATE REPROVADO:\n- " + "\n- ".join(issues))
 
-    distributions, shifts, phases = analyze_temporal_stability(data)
+    distributions, shifts, phases = analyze_temporal_stability(data)\n    by_phase = analyze_indicators_by_original_phase(data)
     output_dir = ROOT / args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = {
         "distributions": output_dir / "temporal_distributions.csv",
         "shifts": output_dir / "temporal_feature_shift.csv",
-        "phases": output_dir / "temporal_phase_distribution.csv",
+        "phases": output_dir / "temporal_phase_distribution.csv",\n        "indicators_by_phase": output_dir / "temporal_indicators_by_original_phase.csv",
     }
     distributions.to_csv(paths["distributions"], index=False)
     shifts.to_csv(paths["shifts"], index=False)
-    phases.to_csv(paths["phases"], index=False)
+    phases.to_csv(paths["phases"], index=False)\n    by_phase.to_csv(paths["indicators_by_phase"], index=False)
 
     print("=== Distribuições numéricas: treino x validação ===")
     print(distributions.to_string(index=False, float_format=lambda value: f"{value:.4f}"))
