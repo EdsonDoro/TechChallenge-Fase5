@@ -54,7 +54,7 @@ def main():
     print(error_distribution.to_string(index=False))
     print("\nTransições entre fases")
     print(phase_transitions.to_string(index=False))
-    print("\nAuditoria dos códigos brutos de fase")
+    print("\nINDE pareado — mesmos registros com valores inicial e final")\n    print(paired_inde.to_string(index=False))\n    print("\nCobertura de indicadores por ano e fase de origem")\n    print(indicator_coverage.to_string(index=False))\n    print("\nAuditoria dos códigos brutos de fase")
     print(raw_phase_codes.to_string(index=False))
     print("\nDistribuição do INDE por fase canônica (origem/destino)")
     print(inde_distributions.to_string(index=False))
