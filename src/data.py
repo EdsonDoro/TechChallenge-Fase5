@@ -170,6 +170,11 @@ def build_transition_dataset(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
 
         target = future[["RA"]].copy()
         target["INDE_futuro"] = _numeric(future[target_inde])
+        future_phase_col = _find_column(future, ALIASES["fase"])
+        target["fase_futura"] = (
+            future[future_phase_col].astype("string").str.strip().replace("", pd.NA)
+            if future_phase_col else pd.NA
+        )
         merged = features.merge(target, on="RA", how="inner", validate="one_to_one")
         merged = merged.dropna(subset=["INDE_futuro"]).copy()
         merged["variacao_INDE"] = merged["INDE_futuro"] - merged["INDE_atual"]
@@ -254,3 +259,59 @@ def persistence_baseline_report(df: pd.DataFrame) -> pd.DataFrame:
             ) if year_from != "TODOS" else round(len(group) / len(df) * 100, 2),
         })
     return pd.DataFrame(rows)
+
+
+
+def longitudinal_phase_diagnostics(df: pd.DataFrame):
+    """Retorna transições de fase e distribuição do INDE apenas em nível agregado."""
+    required = {
+        "ano_referencia", "ano_alvo", "fase", "fase_futura",
+        "INDE_atual", "INDE_futuro",
+    }
+    missing = sorted(required - set(df.columns))
+    if missing:
+        raise ValueError(f"Colunas necessárias ao diagnóstico ausentes: {missing}")
+
+    data = df.copy()
+    data["INDE_atual"] = _numeric(data["INDE_atual"])
+    data["INDE_futuro"] = _numeric(data["INDE_futuro"])
+    data["fase"] = data["fase"].astype("string").str.strip().replace("", pd.NA)
+    data["fase_futura"] = data["fase_futura"].astype("string").str.strip().replace("", pd.NA)
+
+    transitions = data.dropna(subset=["fase", "fase_futura"]).groupby(
+        ["ano_referencia", "ano_alvo", "fase", "fase_futura"], dropna=False
+    ).size().rename("n_estudantes").reset_index()
+    totals = transitions.groupby(
+        ["ano_referencia", "ano_alvo", "fase"]
+    )["n_estudantes"].transform("sum")
+    transitions["percentual_origem_pct"] = (
+        transitions["n_estudantes"] / totals * 100
+    ).round(2)
+
+    distribution_rows = []
+    for phase_col, phase_label in [
+        ("fase", "origem"), ("fase_futura", "destino")
+    ]:
+        valid = data.dropna(subset=[phase_col])
+        for (year_from, year_to, phase), group in valid.groupby(
+            ["ano_referencia", "ano_alvo", phase_col], sort=True
+        ):
+            for inde_col, inde_label in [
+                ("INDE_atual", "INDE_inicio"),
+                ("INDE_futuro", "INDE_fim"),
+            ]:
+                values = group[inde_col].dropna()
+                distribution_rows.append({
+                    "ano_referencia": year_from,
+                    "ano_alvo": year_to,
+                    "papel_fase": phase_label,
+                    "fase": str(phase),
+                    "medida": inde_label,
+                    "n": int(values.size),
+                    "media": float(values.mean()) if len(values) else float("nan"),
+                    "mediana": float(values.median()) if len(values) else float("nan"),
+                    "desvio_padrao": float(values.std()) if len(values) > 1 else float("nan"),
+                    "p25": float(values.quantile(.25)) if len(values) else float("nan"),
+                    "p75": float(values.quantile(.75)) if len(values) else float("nan"),
+                })
+    return transitions, pd.DataFrame(distribution_rows)
