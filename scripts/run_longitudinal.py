@@ -27,9 +27,7 @@ def main():
     transitions = build_transition_dataset(sheets)
     issues = validate_transition_dataset(transitions)
     if issues:
-        raise SystemExit("Quality gate bloqueou a execução:
-- " + "
-- ".join(issues))
+        raise SystemExit("Quality gate bloqueou a execução:\\n- " + "\\n- ".join(issues))
 
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
@@ -52,35 +50,25 @@ def main():
     paired_inde.to_csv(output / "inde_pareado_por_fase.csv", index=False)
     indicator_coverage.to_csv(output / "cobertura_indicadores_por_ano_fase.csv", index=False)
 
-    print("
-Métricas — validação 2023→2024")
+    print("\\nMétricas — validação 2023→2024")
     print(metrics.to_string(index=False))
-    print("
-Experimentos restritos")
+    print("\\nExperimentos restritos")
     print(restricted.to_string(index=False))
-    print("
-Métricas por fase de origem")
+    print("\\nMétricas por fase de origem")
     print(phase_metrics.to_string(index=False))
-    print("
-Distribuição agregada dos erros")
+    print("\\nDistribuição agregada dos erros")
     print(error_distribution.to_string(index=False))
-    print("
-Transições entre fases")
+    print("\\nTransições entre fases")
     print(phase_transitions.to_string(index=False))
-    print("
-INDE pareado — mesmos registros com valores inicial e final")
+    print("\\nINDE pareado — mesmos registros com valores inicial e final")
     print(paired_inde.to_string(index=False))
-    print("
-Cobertura de indicadores por ano e fase de origem")
+    print("\\nCobertura de indicadores por ano e fase de origem")
     print(indicator_coverage.to_string(index=False))
-    print("
-Auditoria dos códigos brutos de fase")
+    print("\\nAuditoria dos códigos brutos de fase")
     print(raw_phase_codes.to_string(index=False))
-    print("
-Distribuição do INDE por fase canônica (origem/destino)")
+    print("\\nDistribuição do INDE por fase canônica (origem/destino)")
     print(inde_distributions.to_string(index=False))
-    print(f"
-Relatórios agregados gravados em: {output.resolve()}")
+    print(f"\\nRelatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
 
 
