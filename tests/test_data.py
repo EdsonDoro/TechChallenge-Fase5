@@ -111,7 +111,7 @@ def test_transition_quality_gate_rejects_future_or_non_forward_year():
 
 def test_transition_dataset_keeps_future_phase_for_aggregate_diagnostics():
     data = build_transition_dataset(_sample_sheets())
-    assert data["fase_futura"].tolist() == ["Fase 3", "Fase 4"]
+    assert data["fase_futura"].tolist() == ["FASE 3", "FASE 4"]
 
 
 def test_longitudinal_phase_diagnostics_returns_aggregates_without_identifiers():
