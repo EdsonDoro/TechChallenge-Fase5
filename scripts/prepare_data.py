@@ -20,7 +20,7 @@ def main() -> None:
 
     output = ROOT / args.output_dir
     output.mkdir(parents=True, exist_ok=True)
-    sheets = load_sheets(ROOT / args.workbook)
+    sheets = load_sheets(ROOT / args.workbook, years=[2022, 2023, 2024])
 
     quality_report(sheets).to_csv(output / "quality_report.csv", index=False)
     integrity = dataset_integrity_report(sheets)
