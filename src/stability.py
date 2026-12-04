@@ -86,3 +86,54 @@ def analyze_temporal_stability(
                 })
     phase_distribution = pd.DataFrame(phase_rows)
     return distributions, shifts, phase_distribution
+
+def analyze_indicators_by_original_phase(
+    df: pd.DataFrame,
+) -> pd.DataFrame:
+    """Resume indicadores por período e rótulo bruto da fase, sem equivalência presumida."""
+    train, validation, _reserved_test = temporal_partitions(df)
+    phase_col = "fase_original" if "fase_original" in df.columns else "fase"
+    indicators = [
+        column for column in [
+            "IAN", "IDA", "IEG", "IAA", "IPS", "IPP", "IPV", "ITP", "OE",
+            "INDE_atual", "INDE_futuro",
+        ]
+        if column in df.columns
+    ]
+
+    rows = []
+    for period, frame in (
+        ("treino_2022_2023", train),
+        ("validacao_2023_2024", validation),
+    ):
+        if phase_col not in frame.columns:
+            phase_values = pd.Series("FASE_NAO_INFORMADA", index=frame.index)
+        else:
+            phase_values = (
+                frame[phase_col].astype("string").str.strip()
+                .replace("", pd.NA).fillna("FASE_NAO_INFORMADA")
+            )
+        working = frame.copy()
+        working["_fase_original_auditoria"] = phase_values
+        for phase, group in working.groupby("_fase_original_auditoria", dropna=False, sort=True):
+            for indicator in indicators:
+                values = pd.to_numeric(group[indicator], errors="coerce")
+                valid = values.dropna()
+                rows.append({
+                    "periodo": period,
+                    "fase_original": str(phase),
+                    "variavel": indicator,
+                    "n_coorte": int(len(group)),
+                    "n_preenchidos": int(valid.size),
+                    "n_ausentes": int(values.isna().sum()),
+                    "cobertura_pct": float(values.notna().mean() * 100) if len(values) else float("nan"),
+                    "media": float(valid.mean()) if not valid.empty else float("nan"),
+                    "desvio_padrao": float(valid.std()) if valid.size > 1 else float("nan"),
+                    "mediana": float(valid.median()) if not valid.empty else float("nan"),
+                    "p10": float(valid.quantile(.10)) if not valid.empty else float("nan"),
+                    "p90": float(valid.quantile(.90)) if not valid.empty else float("nan"),
+                    "minimo": float(valid.min()) if not valid.empty else float("nan"),
+                    "maximo": float(valid.max()) if not valid.empty else float("nan"),
+                    "n_zeros": int(valid.eq(0).sum()),
+                })
+    return pd.DataFrame(rows)
