@@ -148,7 +148,7 @@ def main():
 
     band_focus = bands[bands.fase_sintatica.isin(["ALFA", "FASE 1", "FASE 2", "FASE 3", "FASE 4", "FASE 5"])
         & bands.faixa_ips.eq("(2.5,5]")].pivot(index="fase_sintatica", columns="ano", values="percentual_no_grupo")
-    band_focus = band_focus.rename_axis("fase").reset_index().rename(columns={2023: "pct_2023", 2024: "pct_2024"})
+    band_focus = band_focus.reindex(columns=[2023, 2024]).rename_axis("fase").reset_index().rename(columns={2023: "pct_2023", 2024: "pct_2024"})
 
     f3 = summary_row(2024, "FASE 3")
     f3_bands = bands[(bands.ano == 2024) & (bands.fase_sintatica == "FASE 3")].copy()
