@@ -1,29 +1,59 @@
 # Notebooks do projeto
 
-Os notebooks documentam o fluxo analítico e importam funções reutilizáveis de `src/`. A lógica de preparação, auditoria e avaliação permanece nos módulos Python e scripts; os notebooks apresentam o fluxo e as evidências sem duplicar regras de negócio.
+Os notebooks apresentam o fluxo analítico em etapas. A lógica reutilizável permanece em `src/` e nos scripts de `scripts/`; os notebooks consomem essas implementações e não devem criar uma metodologia paralela.
 
-## Ordem e situação de execução
+## Ordem oficial
 
-| Notebook | Finalidade | Situação registrada |
-|---|---|---|
-| `01_analise_exploratoria.ipynb` | Perfil das abas, indicadores e dados ausentes | Execução reportada |
-| `02_investigacao_qualidade.ipynb` | Auditoria de colunas INDE, valores fora da faixa e cobertura por fase | Execução reportada |
-| `02_preparacao_dados.ipynb` | Construção e validação da base longitudinal | Confirmar execução final |
-| `03_modelagem.ipynb` | Baseline e modelos com separação temporal | Revisar/alinhar com os experimentos consolidados |
-| `04_mlflow_experimentos.ipynb` | Rastreamento de parâmetros, métricas e artefatos | Confirmar execução final |
-| `05_quality_gate.ipynb` | Critérios explícitos para aceitar ou rejeitar um candidato | Confirmar execução final |
-| `06_monitoramento.ipynb` | Acompanhamento de erros e estabilidade entre períodos | Confirmar execução final |
+| Ordem | Notebook | Objetivo | Entrada/saída principal |
+|---|---|---|---|
+| 01 | `01_analise_exploratoria.ipynb` | Perfil, integridade, cobertura e distribuição | Planilha PEDE; tabelas e gráficos agregados |
+| 02 | `02_investigacao_qualidade.ipynb` | Auditoria de INDE, valores fora da faixa e ausências por fase | Planilha PEDE; CSVs agregados em `data/processed/` |
+| 03 | `02_preparacao_dados.ipynb` | Construção e validação das transições | Gera `data/processed/student_year_transitions.csv` |
+| 04 | `03_modelagem.ipynb` | Treino temporal, baseline e candidatos | Gera `model_validation_metrics.csv` |
+| 05 | `04_mlflow_experimentos.ipynb` | Registro de métricas agregadas | Usa a mesma avaliação do notebook 03 |
+| 06 | `05_quality_gate.ipynb` | Verificação estrutural e decisão de promoção | Consome base e métricas dos notebooks 03/04 |
+| 07 | `06_monitoramento.ipynb` | Cobertura e acompanhamento descritivo | Consome a base longitudinal e previsões agregadas opcionais |
 
-A situação “execução reportada” refere-se ao histórico de execução informado durante o desenvolvimento; não substitui a conferência dos outputs versionados e do ambiente final. Não declarar notebook como executado se suas células não tiverem sido efetivamente executadas sem erro.
+## Preparação e execução
 
-## Regras para execução
+Execute tudo a partir da raiz do repositório, com o ambiente virtual ativo. A planilha deve estar em:
 
-Execute a partir da raiz do repositório, com o ambiente virtual ativo e a planilha PEDE em `data/raw/`. Não exporte nem publique tabelas com RA, nomes ou registros identificáveis.
+`data/raw/BASE DE DADOS PEDE - DATATHON.xlsx`
 
-O notebook de investigação não corrige nem imputa dados. As decisões sobre aplicabilidade e tratamento de ausências devem ser documentadas antes do treino.
+Instale as dependências:
 
-Os experimentos quantitativos consolidados e reproduzíveis estão implementados nos scripts Python descritos em [docs/experiment_matrix.md](../docs/experiment_matrix.md). A persistência do INDE atual permanece como baseline principal; nenhum modelo supervisionado ou correção histórica foi promovido com base nos períodos de desenvolvimento.
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Holdout final
+Abra o Jupyter a partir da raiz do projeto e execute os notebooks na ordem acima, de cima para baixo, usando **Restart Kernel and Run All** em cada notebook. Não execute o notebook 04 antes do 03, nem o 05/06 antes da geração da base e das métricas.
 
-Os notebooks não devem utilizar 2024→2025 para exploração, seleção de atributos, ajuste, treinamento, diagnóstico ou escolha de método. Essa transição permanece reservada para uma avaliação final única, após congelamento da metodologia e autorização explícita.
+Alternativa reproduzível por scripts para preparação e comparação principal:
+
+```bash
+python scripts/prepare_data.py --workbook "data/raw/BASE DE DADOS PEDE - DATATHON.xlsx"
+python scripts/train_models.py
+python -m pytest -v
+```
+
+Os experimentos complementares já consolidados estão descritos em [docs/experiment_matrix.md](../docs/experiment_matrix.md). Não é necessário repetir as investigações exploratórias de IPS para executar a entrega.
+
+## Regras metodológicas obrigatórias
+
+- Carregar somente PEDE2022, PEDE2023 e PEDE2024 durante desenvolvimento.
+- Treino: 2022→2023. Validação: 2023→2024.
+- 2024→2025 permanece reservado; não usar para exploração, seleção, ajuste, treino ou monitoramento nesta etapa.
+- RA é somente chave técnica de pareamento. Não usar como preditor, não exibir e não exportar em relatórios.
+- Não converter ausências em zero, não imputar na exploração e não corrigir valores acima de 10 automaticamente.
+- Não tratar códigos de fase parecidos como equivalência curricular.
+- Persistência do INDE atual permanece como baseline principal. Os modelos supervisionados não foram promovidos.
+- MLflow registra somente parâmetros e métricas agregadas; não registrar linhas individuais, RA ou nomes.
+- O notebook de monitoramento é demonstrativo/descritivo; não existe monitoramento operacional conectado.
+
+## Situação de execução
+
+O histórico anterior reportou execução dos notebooks exploratórios 01 e 02. Os notebooks 03 a 06 ainda precisam de execução integral no ambiente local final. Uma célula com `execution_count=null` ou sem saída não constitui evidência de execução. Após executar, confira se todas as células terminaram sem erro e se os arquivos de saída esperados foram gerados.
+
+## Privacidade
+
+A planilha original e os arquivos com registros individuais devem permanecer locais e fora do Git. Não publique outputs que contenham RA, nomes ou informações que permitam reidentificação.
