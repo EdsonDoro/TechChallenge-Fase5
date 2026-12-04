@@ -40,12 +40,12 @@ def normalize_phase(value: object):
     """
     if pd.isna(value):
         return pd.NA
-    raw = re.sub(r"\\s+", " ", str(value).strip()).upper()
+    raw = re.sub(r"\s+, " ", str(value).strip()).upper()
     if not raw:
         return pd.NA
     if raw in {"ALFA", "ALPHA"}:
         return "ALFA"
-    match = re.fullmatch(r"(?:FASE\\s*)?(\\d+)\\s*[A-Z]?", raw)
+    match = re.fullmatch(r"(?:FASE\s*)?(\d+)\s*[A-Z]?, raw)
     if match:
         return f"FASE {int(match.group(1))}"
     return raw
