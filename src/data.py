@@ -32,20 +32,15 @@ def _norm(value: object) -> str:
 
 
 def normalize_phase(value: object):
-    """Mapeia códigos de turma para a fase educacional, preservando ausências.
-
-    Exemplos: '1A', '1B' e 'FASE 1' -> 'FASE 1'; 'ALFA' -> 'ALFA'.
-    Códigos não reconhecidos são mantidos em maiúsculas para auditoria,
-    em vez de serem descartados ou associados arbitrariamente.
-    """
+    """Converte códigos de turma em fase canônica; mantém códigos desconhecidos."""
     if pd.isna(value):
         return pd.NA
-    raw = re.sub(r"\s+, " ", str(value).strip()).upper()
+    raw = re.sub(r"\s+", " ", str(value).strip()).upper()
     if not raw:
         return pd.NA
     if raw in {"ALFA", "ALPHA"}:
         return "ALFA"
-    match = re.fullmatch(r"(?:FASE\s*)?(\d+)\s*[A-Z]?, raw)
+    match = re.fullmatch(r"(?:FASE\s*)?(\d+)\s*[A-Z]?", raw)
     if match:
         return f"FASE {int(match.group(1))}"
     return raw
