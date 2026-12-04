@@ -7,6 +7,7 @@ from src.data import (
     dataset_integrity_report,
     feature_columns,
     persistence_baseline_report,
+    longitudinal_phase_diagnostics,
     validate_transition_dataset,
 )
 
@@ -20,7 +21,7 @@ def _sample_sheets():
             "IPS": [6.0, 7.0, 8.0], "Idade 22": [9, 10, 11],
         }),
         2023: pd.DataFrame({
-            "RA": ["A", "B", "D"], "INDE 2023": [6.5, 7.5, 8.5],
+            "RA": ["A", "B", "D"], "Fase": ["Fase 3", "Fase 4", "Fase 5"], "INDE 2023": [6.5, 7.5, 8.5],
         }),
     }
 
@@ -103,3 +104,21 @@ def test_transition_quality_gate_rejects_future_or_non_forward_year():
     data = build_transition_dataset(_sample_sheets())
     data.loc[0, "ano_alvo"] = 2022
     assert any("não posterior" in item for item in validate_transition_dataset(data))
+
+
+
+def test_transition_dataset_keeps_future_phase_for_aggregate_diagnostics():
+    data = build_transition_dataset(_sample_sheets())
+    assert data["fase_futura"].tolist() == ["Fase 3", "Fase 4"]
+
+
+def test_longitudinal_phase_diagnostics_returns_aggregates_without_identifiers():
+    data = build_transition_dataset(_sample_sheets())
+    transitions, distributions = longitudinal_phase_diagnostics(data)
+
+    assert transitions["n_estudantes"].sum() == 2
+    assert set(transitions["fase_futura"]) == {"Fase 3", "Fase 4"}
+    assert set(distributions["papel_fase"]) == {"origem", "destino"}
+    assert {"media", "mediana", "p25", "p75"}.issubset(distributions.columns)
+    assert "RA" not in transitions.columns
+    assert "RA" not in distributions.columns
