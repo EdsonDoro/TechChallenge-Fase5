@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from src.data import build_transition_dataset, load_sheets, validate_transition_dataset
+from src.data import build_transition_dataset, load_sheets, validate_transition_dataset, longitudinal_phase_diagnostics
 from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors
 
 
@@ -24,6 +24,7 @@ def main():
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
     phase_metrics, error_distribution = evaluate_phase_errors(transitions)
+    phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -32,6 +33,8 @@ def main():
     restricted.to_csv(output / "experimentos_restritos.csv", index=False)
     phase_metrics.to_csv(output / "metricas_por_fase.csv", index=False)
     error_distribution.to_csv(output / "distribuicao_erros.csv", index=False)
+    phase_transitions.to_csv(output / "transicoes_fase.csv", index=False)
+    inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
 
     print("\nMétricas — validação 2023→2024")
     print(metrics.to_string(index=False))
@@ -41,6 +44,10 @@ def main():
     print(phase_metrics.to_string(index=False))
     print("\nDistribuição agregada dos erros")
     print(error_distribution.to_string(index=False))
+    print("\nTransições entre fases")
+    print(phase_transitions.to_string(index=False))
+    print("\nDistribuição do INDE por fase (origem/destino)")
+    print(inde_distributions.to_string(index=False))
     print(f"\nRelatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
 
