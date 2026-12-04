@@ -39,3 +39,22 @@ def test_temporal_stability_detects_shift_in_feature_mean():
     ida = shifts.loc[shifts.variavel.eq("IDA")].iloc[0]
     assert ida.diferenca_media > 0
     assert ida.abs_smd > 0
+
+def test_indicators_by_original_phase_preserves_raw_labels_and_excludes_holdout():
+    from src.stability import analyze_indicators_by_original_phase
+
+    data = _data()
+    data["fase_original"] = ["0"] * 10 + ["ALFA-G0"] * 10 + ["FASE 9"] * 10
+    result = analyze_indicators_by_original_phase(data)
+
+    assert set(result["periodo"]) == {"treino_2022_2023", "validacao_2023_2024"}
+    assert set(result["fase_original"]) == {"0", "ALFA-G0"}
+    assert not result["fase_original"].isin(["FASE 9"]).any()
+    row = result.loc[
+        result["periodo"].eq("treino_2022_2023")
+        & result["fase_original"].eq("0")
+        & result["variavel"].eq("IDA")
+    ].iloc[0]
+    assert row["n_coorte"] == 10
+    assert row["n_preenchidos"] == 10
+    assert row["cobertura_pct"] == 100.0
