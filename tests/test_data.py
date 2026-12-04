@@ -52,7 +52,7 @@ def test_features_exclude_ra_and_target_and_keep_phase_categorical():
     assert "IDA" in numeric
     assert "fase" not in numeric
     assert "fase" in categorical
-    assert data["fase"].tolist() == ["Fase 2", "Fase 3"]
+    assert data["fase"].tolist() == ["FASE 2", "FASE 3"]
     assert "RA" not in numeric
     assert "INDE_futuro" not in numeric
 
@@ -119,7 +119,7 @@ def test_longitudinal_phase_diagnostics_returns_aggregates_without_identifiers()
     transitions, distributions = longitudinal_phase_diagnostics(data)
 
     assert transitions["n_estudantes"].sum() == 2
-    assert set(transitions["fase_futura"]) == {"Fase 3", "Fase 4"}
+    assert set(transitions["fase_futura"]) == {"FASE 3", "FASE 4"}
     assert set(distributions["papel_fase"]) == {"origem", "destino"}
     assert {"media", "mediana", "p25", "p75"}.issubset(distributions.columns)
     assert "RA" not in transitions.columns
