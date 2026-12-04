@@ -26,12 +26,12 @@ Treino 2022→2023 (570 transições); validação 2023→2024 (678 registros av
 | Experimento | MAE | RMSE | Decisão |
 |---|---:|---:|---|
 | Persistência | **0,6360** | 0,8210 | Manter como referência |
-| Ridge completo | 0,8733 | 1,0897 | Não promover |
-| Random Forest completo | 0,6430 | **0,8137** | Não promover: MAE pior |
+| Ridge completo | 0,7961 | 1,0104 | Não promover |
+| Random Forest completo | 0,6480 | **0,8196** | Não promover: MAE pior |
 | Random Forest restrito | 0,6709 | 0,8559 | Não promover |
 | Ridge restrito | 0,6562 | 0,8440 | Não promover |
 
-O Random Forest completo teve RMSE ligeiramente menor, mas MAE maior. Como o critério principal é MAE, não há evidência de superioridade geral sobre a persistência.
+O Random Forest completo teve RMSE ligeiramente menor (0,8196 contra 0,8210), mas MAE maior (0,6480 contra 0,6360). Como o critério principal é MAE, não há evidência de superioridade geral sobre a persistência. Estes números refletem a execução mais recente do pipeline longitudinal; diferenças em relação a versões anteriores devem ser rastreadas pela versão do código e dos dados.
 
 ### 4.2 Ablação de atributos — validação temporal
 
