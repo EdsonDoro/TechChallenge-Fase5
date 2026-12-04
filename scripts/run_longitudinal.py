@@ -9,7 +9,7 @@ from src.data import (
     load_sheets,
     validate_transition_dataset,
     longitudinal_phase_diagnostics,
-    raw_phase_code_diagnostics,
+    raw_phase_code_diagnostics,\n    paired_inde_diagnostics,\n    indicator_coverage_diagnostics,
 )
 from src.modeling import train_and_evaluate, evaluate_feature_sets, evaluate_phase_errors
 
@@ -31,7 +31,7 @@ def main():
     restricted = evaluate_feature_sets(transitions)
     phase_metrics, error_distribution = evaluate_phase_errors(transitions)
     phase_transitions, inde_distributions = longitudinal_phase_diagnostics(transitions)
-    raw_phase_codes = raw_phase_code_diagnostics(transitions)
+    raw_phase_codes = raw_phase_code_diagnostics(transitions)\n    paired_inde = paired_inde_diagnostics(transitions)\n    indicator_coverage = indicator_coverage_diagnostics(transitions)
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -42,7 +42,7 @@ def main():
     error_distribution.to_csv(output / "distribuicao_erros.csv", index=False)
     phase_transitions.to_csv(output / "transicoes_fase.csv", index=False)
     inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
-    raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)
+    raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)\n    paired_inde.to_csv(output / "inde_pareado_por_fase.csv", index=False)\n    indicator_coverage.to_csv(output / "cobertura_indicadores_por_ano_fase.csv", index=False)
 
     print("\nMétricas — validação 2023→2024")
     print(metrics.to_string(index=False))
