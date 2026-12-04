@@ -9,7 +9,7 @@ from src.data import (
     persistence_baseline_report,
     longitudinal_phase_diagnostics,
     normalize_phase,
-    raw_phase_code_diagnostics,
+    raw_phase_code_diagnostics,\n    paired_inde_diagnostics,\n    indicator_coverage_diagnostics,
     validate_transition_dataset,
 )
 
@@ -158,3 +158,42 @@ def test_raw_phase_code_diagnostics_are_aggregated():
     audit = raw_phase_code_diagnostics(data)
     assert {"codigo_original", "fase_canonica", "n_estudantes", "papel_fase"}.issubset(audit.columns)
     assert "RA" not in audit.columns
+
+
+
+def test_paired_inde_diagnostics_uses_only_complete_pairs_and_aggregates():
+    data = pd.DataFrame({
+        "ano_referencia": [2023, 2023, 2023],
+        "ano_alvo": [2024, 2024, 2024],
+        "fase": ["FASE 2", "FASE 2", "FASE 2"],
+        "INDE_atual": [6.0, 8.0, None],
+        "INDE_futuro": [7.0, 7.0, 9.0],
+        "RA": ["A", "B", "C"],
+    })
+    result = paired_inde_diagnostics(data)
+    row = result.iloc[0]
+    assert row["n_pares_completos"] == 2
+    assert row["inde_inicial_medio"] == 7.0
+    assert row["inde_final_medio"] == 7.0
+    assert row["variacao_media_pareada"] == 0.0
+    assert "RA" not in result.columns
+
+
+def test_indicator_coverage_reports_counts_and_does_not_classify_missingness():
+    data = pd.DataFrame({
+        "ano_referencia": [2023, 2023],
+        "ano_alvo": [2024, 2024],
+        "fase": ["FASE 2", "FASE 2"],
+        "IAA": [7.0, None],
+        "INDE_atual": [6.0, 8.0],
+        "INDE_futuro": [7.0, None],
+        "RA": ["A", "B"],
+    })
+    result = indicator_coverage_diagnostics(data)
+    inde_future = result.loc[result["variavel"].eq("INDE_futuro")].iloc[0]
+    assert inde_future["n_coorte"] == 2
+    assert inde_future["n_preenchidos"] == 1
+    assert inde_future["n_ausentes"] == 1
+    assert inde_future["cobertura_pct"] == 50.0
+    assert "classificacao_ausencia" not in result.columns
+    assert "RA" not in result.columns
