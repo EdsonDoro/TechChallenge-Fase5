@@ -241,3 +241,49 @@ def evaluate_phase_errors(df: pd.DataFrame):
             "erro_absoluto_maximo": float(errors.abs().max()),
         })
     return phase_metrics, pd.DataFrame(distribution_rows)
+
+
+def evaluate_error_by_inde_band(df: pd.DataFrame):
+    """Compara erros por faixa de INDE inicial na validação 2023→2024."""
+    train, validation = development_partitions(df)
+    numeric = feature_columns(train)
+    categorical = categorical_feature_columns(train)
+    features = [c for c in numeric + categorical if c not in FORBIDDEN_MODEL_FEATURES]
+    train = _numeric_targets(train).dropna(subset=["INDE_futuro"])
+    validation = _common_validation_cohort(validation)
+    validation = validation.loc[validation["INDE_atual"].between(0, 10)].copy()
+    if train.empty or validation.empty:
+        raise ValueError("Sem registros suficientes para análise por faixa de INDE.")
+
+    pipeline = _build_pipeline(
+        [c for c in features if pd.api.types.is_numeric_dtype(train[c])],
+        [c for c in features if not pd.api.types.is_numeric_dtype(train[c])],
+        RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=42, n_jobs=-1),
+    )
+    pipeline.fit(train[features], train["INDE_futuro"])
+    scored = validation[["INDE_atual", "INDE_futuro"]].copy()
+    scored["previsto_random_forest"] = pipeline.predict(validation[features])
+    scored["previsto_baseline"] = scored["INDE_atual"]
+    bins = [-float("inf"), 6, 7, 8, 9, float("inf")]
+    labels = ["<6", "6–<7", "7–<8", "8–<9", "9–10"]
+    scored["faixa_inde_inicial"] = pd.cut(
+        scored["INDE_atual"], bins=bins, labels=labels, right=False
+    )
+    rows = []
+    for band, group in scored.groupby("faixa_inde_inicial", observed=True, sort=True):
+        for model_name, prediction_col in [
+            ("baseline_persistencia", "previsto_baseline"),
+            ("random_forest_completo", "previsto_random_forest"),
+        ]:
+            errors = group[prediction_col] - group["INDE_futuro"]
+            rows.append({
+                "faixa_inde_inicial": str(band),
+                "modelo": model_name,
+                "n": int(len(group)),
+                "inde_inicial_medio": float(group["INDE_atual"].mean()),
+                "mae": float(errors.abs().mean()),
+                "rmse": float((errors.pow(2).mean()) ** 0.5),
+                "erro_medio_assinado": float(errors.mean()),
+                "p90_erro_absoluto": float(errors.abs().quantile(0.90)),
+            })
+    return pd.DataFrame(rows)
