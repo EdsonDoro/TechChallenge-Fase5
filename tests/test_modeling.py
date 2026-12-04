@@ -71,3 +71,18 @@ def test_phase_error_analysis_returns_only_aggregated_metrics():
     }
     assert "RA" not in phase_metrics.columns
     assert "RA" not in error_distribution.columns
+
+
+
+def test_error_by_inde_band_uses_validation_cohort_and_returns_aggregates():
+    from src.modeling import evaluate_error_by_inde_band
+
+    data = _modeling_data()
+    result = evaluate_error_by_inde_band(data)
+
+    assert set(result["modelo"]) == {
+        "baseline_persistencia", "random_forest_completo"
+    }
+    assert result["n"].sum() == 24
+    assert {"faixa_inde_inicial", "mae", "rmse", "erro_medio_assinado"} <= set(result.columns)
+    assert "RA" not in result.columns
