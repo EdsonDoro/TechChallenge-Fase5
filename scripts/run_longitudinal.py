@@ -25,7 +25,7 @@ def main():
     transitions = build_transition_dataset(sheets)
     issues = validate_transition_dataset(transitions)
     if issues:
-        raise SystemExit("Quality gate bloqueou a execução:\\n- " + "\\n- ".join(issues))
+        raise SystemExit("Quality gate bloqueou a execução:\n- " + "\n- ".join(issues))
 
     metrics = train_and_evaluate(transitions)
     restricted = evaluate_feature_sets(transitions)
@@ -44,21 +44,21 @@ def main():
     inde_distributions.to_csv(output / "distribuicao_inde_por_fase.csv", index=False)
     raw_phase_codes.to_csv(output / "auditoria_codigos_fase.csv", index=False)
 
-    print("\\nMétricas — validação 2023→2024")
+    print("\nMétricas — validação 2023→2024")
     print(metrics.to_string(index=False))
-    print("\\nExperimentos restritos")
+    print("\nExperimentos restritos")
     print(restricted.to_string(index=False))
-    print("\\nMétricas por fase de origem")
+    print("\nMétricas por fase de origem")
     print(phase_metrics.to_string(index=False))
-    print("\\nDistribuição agregada dos erros")
+    print("\nDistribuição agregada dos erros")
     print(error_distribution.to_string(index=False))
-    print("\\nTransições entre fases")
+    print("\nTransições entre fases")
     print(phase_transitions.to_string(index=False))
-    print("\\nAuditoria dos códigos brutos de fase")
+    print("\nAuditoria dos códigos brutos de fase")
     print(raw_phase_codes.to_string(index=False))
-    print("\\nDistribuição do INDE por fase canônica (origem/destino)")
+    print("\nDistribuição do INDE por fase canônica (origem/destino)")
     print(inde_distributions.to_string(index=False))
-    print(f"\\nRelatórios agregados gravados em: {output.resolve()}")
+    print(f"\nRelatórios agregados gravados em: {output.resolve()}")
     print("A aba PEDE2025 não foi carregada.")
 
 
