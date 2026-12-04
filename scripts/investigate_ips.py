@@ -65,7 +65,7 @@ def markdown_table(frame):
         "| " + " | ".join("---" for _ in headers) + " |",
     ]
     lines.extend("| " + " | ".join(clean(value) for value in row) + " |" for row in rows)
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def main():
