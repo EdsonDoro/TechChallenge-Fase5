@@ -4,15 +4,15 @@ Os notebooks apresentam o fluxo analítico em etapas. A lógica reutilizável pe
 
 ## Ordem oficial
 
-| Ordem | Notebook | Objetivo | Entrada/saída principal |
+| Ordem | Arquivo | Objetivo | Entrada/saída principal |
 |---|---|---|---|
-| 01 | `01_analise_exploratoria.ipynb` | Perfil, integridade, cobertura e distribuição | Planilha PEDE; tabelas e gráficos agregados |
-| 02 | `02_investigacao_qualidade.ipynb` | Auditoria de INDE, valores fora da faixa e ausências por fase | Planilha PEDE; CSVs agregados em `data/processed/` |
-| 03 | `02_preparacao_dados.ipynb` | Construção e validação das transições | Gera `data/processed/student_year_transitions.csv` |
-| 04 | `03_modelagem.ipynb` | Treino temporal, baseline e candidatos | Gera `model_validation_metrics.csv` |
-| 05 | `04_mlflow_experimentos.ipynb` | Registro de métricas agregadas | Usa a mesma avaliação do notebook 03 |
-| 06 | `05_quality_gate.ipynb` | Verificação estrutural e decisão de promoção | Consome base e métricas dos notebooks 03/04 |
-| 07 | `06_monitoramento.ipynb` | Cobertura e acompanhamento descritivo | Consome a base longitudinal e previsões agregadas opcionais |
+| 1 | `01_analise_exploratoria.ipynb` | Perfil, integridade, cobertura e distribuição | Planilha PEDE; tabelas e gráficos agregados |
+| 2 | `02_investigacao_qualidade.ipynb` | Auditoria de INDE, valores fora da faixa e ausências por fase | Planilha PEDE; CSVs agregados em `data/processed/` |
+| 3 | `02_preparacao_dados.ipynb` | Construção e validação das transições | Gera `data/processed/student_year_transitions.csv` |
+| 4 | `03_modelagem.ipynb` | Treino temporal, baseline e candidatos | Gera `model_validation_metrics.csv` |
+| 5 | `04_mlflow_experimentos.ipynb` | Registro de métricas agregadas | Usa a mesma avaliação do notebook 03 |
+| 6 | `05_quality_gate.ipynb` | Verificação estrutural e decisão de promoção | Consome base e métricas dos notebooks 03/04 |
+| 7 | `06_monitoramento.ipynb` | Cobertura e acompanhamento descritivo | Consome a base longitudinal e previsões agregadas opcionais |
 
 ## Preparação e execução
 
@@ -52,7 +52,9 @@ Os experimentos complementares já consolidados estão descritos em [docs/experi
 
 ## Situação de execução
 
-O histórico anterior reportou execução dos notebooks exploratórios 01 e 02. Os notebooks 03 a 06 ainda precisam de execução integral no ambiente local final. Uma célula com `execution_count=null` ou sem saída não constitui evidência de execução. Após executar, confira se todas as células terminaram sem erro e se os arquivos de saída esperados foram gerados.
+Na rodada de validação local reportada nesta etapa, os notebooks 03, 04, 05 e 06 foram executados integralmente sem erros. A execução dos notebooks exploratórios 01 e 02 também havia sido reportada anteriormente. O notebook `02_preparacao_dados.ipynb` integra a sequência e deve ser executado antes da modelagem.
+
+A confirmação de execução deve ser feita no ambiente local: confira se todas as células terminaram sem erro e se os arquivos de saída esperados foram gerados. Uma célula com `execution_count=null` ou sem saída não constitui evidência de execução.
 
 ## Privacidade
 
