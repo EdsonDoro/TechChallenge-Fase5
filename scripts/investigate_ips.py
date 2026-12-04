@@ -10,7 +10,7 @@ SHEETS = {2022: "PEDE2022", 2023: "PEDE2023", 2024: "PEDE2024"}
 
 
 def norm(x):
-    return re.sub(r"\\s+", " ", str(x).strip()).casefold()
+    return re.sub(r"\s+", " ", str(x).strip()).casefold()
 
 
 def number(s):
@@ -29,10 +29,10 @@ def column(df, name):
 def phase_group(value):
     if pd.isna(value) or not str(value).strip():
         return "FASE_NAO_INFORMADA"
-    raw = re.sub(r"\\s+", "", str(value).strip().upper())
+    raw = re.sub(r"\s+", "", str(value).strip().upper())
     if raw in {"ALFA", "ALPHA"}:
         return "ALFA"
-    m = re.fullmatch(r"(?:FASE)?(\\d+)[A-Z]?", raw)
+    m = re.fullmatch(r"(?:FASE)?(\d+)[A-Z]?", raw)
     return f"FASE {int(m.group(1))}" if m else raw
 
 
