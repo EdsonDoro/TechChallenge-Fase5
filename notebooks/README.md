@@ -54,9 +54,9 @@ Os experimentos complementares já consolidados estão descritos em [docs/experi
 
 ## Situação de execução
 
-As execuções locais reportadas incluem os notebooks de análise exploratória, investigação de qualidade, preparação de dados, modelagem, registro de experimentos, Quality Gate e monitoramento. Os notebooks 03, 04, 05 e 06 foram executados integralmente sem erros na rodada de validação reportada. A preparação dos dados gera as transições longitudinais consumidas pela modelagem.
+Os sete notebooks da sequência oficial foram executados localmente e concluídos sem erros, conforme validação reportada pelo responsável pelo projeto. Isso inclui análise exploratória, investigação de qualidade, preparação de dados, modelagem, registro de experimentos, Quality Gate e monitoramento.
 
-A confirmação de execução deve ser feita no ambiente local: confira se todas as células terminaram sem erro e se os arquivos de saída esperados foram gerados. Uma célula com `execution_count=null` ou sem saída não constitui evidência de execução.
+As execuções não ocorreram necessariamente na mesma rodada: os notebooks 03, 04, 05 e 06 foram executados integralmente na rodada de validação mais recente; os notebooks 01 e 02 já haviam sido executados anteriormente. As saídas salvas documentam essas execuções. A reprodução depende da disponibilidade local da planilha original e do ambiente configurado.
 
 ## Privacidade
 

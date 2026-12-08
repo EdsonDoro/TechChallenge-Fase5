@@ -122,7 +122,7 @@ Essa conclusão é restrita aos dados e períodos de desenvolvimento disponívei
 3. Esclarecer IPV=10,010 em 2023 e IAA=10,002 em 2024 com a fonte; não corrigir automaticamente.
 4. Confirmar a disponibilidade de ITP/OE para a Fase 11; não substituir por IPP/IPV.
 5. Validar comparabilidade entre fases e indicadores ao longo do tempo.
-6. Registrar a execução/revisão final dos notebooks de apresentação e rastreamento (03 a 06), sem tratar células não executadas como evidência.
+
 
 ## 7. Próxima etapa controlada
 

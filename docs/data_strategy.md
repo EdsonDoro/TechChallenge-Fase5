@@ -137,7 +137,7 @@ Na execução local reportada, o treino teve 570 transições em 2022→2023. A 
 | Experimento | Preditores | MAE | RMSE |
 |---|---:|---:|---:|
 | Baseline de persistência | INDE_atual | **0,6360** | 0,8210 |
-| Random Forest completo | 13 | 0,6430 | **0,8137** |
+| Random Forest completo | 13 | 0,6480 | **0,8196** |
 | Random Forest restrito | 5 | 0,6709 | 0,8559 |
 | Ridge restrito | 5 | 0,6562 | 0,8440 |
 
@@ -202,7 +202,7 @@ Na avaliação temporal, média e mediana são estimadas exclusivamente nas tran
 
 Na avaliação complementar Group K-Fold, os estudantes compartilhados entre os dois períodos são separados em cinco folds. Em cada fold, a média e a mediana são recalculadas somente com a coorte de treino daquele fold (estudantes exclusivos de 2022→2023 e estudantes compartilhados alocados ao treino). A observação do período 2022→2023 de cada estudante validado é excluída do ajuste. O relatório `delta_adjustment_group_kfold_metrics.csv` contém métricas por fold e métricas agregadas out-of-fold.
 
-As correções são hipóteses exploratórias, não modelos aprovados. O critério de comparação principal continua sendo MAE, acompanhado de RMSE. Não se deve escolher uma correção com base em resultados do holdout. Ambas as rotinas descartam explicitamente períodos diferentes dos dois períodos de desenvolvimento; 2024→2025 permanece reservado e não é lido para estimar parâmetros, selecionar métodos ou calcular métricas. Resultados numéricos serão documentados após execução local e revisão.
+As correções são hipóteses exploratórias, não modelos aprovados. O critério de comparação principal continua sendo MAE, acompanhado de RMSE. Não se deve escolher uma correção com base em resultados do holdout. Ambas as rotinas descartam explicitamente períodos diferentes dos dois períodos de desenvolvimento; 2024→2025 permanece reservado e não é lido para estimar parâmetros, selecionar métodos ou calcular métricas. Os resultados numéricos consolidados estão documentados na matriz de experimentos. As correções permanecem hipóteses exploratórias e não foram selecionadas como substitutas da persistência.
 
 
 ## Resultados consolidados da investigação preditiva
