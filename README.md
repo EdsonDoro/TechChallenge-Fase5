@@ -70,7 +70,17 @@ A preparação carrega somente 2022, 2023 e 2024. O treino usa 2022→2023 e a v
 
 ## Notebooks
 
-Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas e regras de execução. Os notebooks 03 a 06 precisam ser executados integralmente no ambiente local final; células sem execução/saída não são evidência de resultado.
+Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas e regras de execução. Os notebooks 01 a 06 foram executados no ambiente local sem erros reportados. As saídas salvas nos notebooks documentam essa execução; a reprodução depende da planilha original disponível localmente.
+
+## Relatórios consolidados
+
+Os relatórios agregados da investigação estão organizados em `reports/`:
+
+- [Decomposição da variação do IPS](reports/ips_decomposition.md): separa a variação observada entre efeito de composição e variação dentro das fases sintaticamente comparáveis.
+- [Investigação da origem da mudança do IPS](reports/ips_origin_investigation.md): apresenta cobertura, distribuição, estatísticas por fase e análise pareada.
+- [Resultados longitudinais em CSV](reports/longitudinal/): tabelas agregadas de cobertura, transições, distribuição do INDE, métricas e erros dos modelos.
+
+Os relatórios usam somente PEDE2022, PEDE2023 e PEDE2024. O RA é utilizado apenas em memória para pareamento e não deve aparecer nos arquivos publicados. Agrupamentos de fase são sintáticos e não comprovam equivalência curricular. As análises são descritivas e não demonstram causalidade nem confirmam, por si só, mudanças na fórmula ou escala do IPS.
 
 ## Pendências metodológicas
 
