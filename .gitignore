@@ -8,3 +8,15 @@ venv/
 data/raw/*
 data/processed/*
 mlruns/
+
+# Artefatos locais de execucao e validacao
+/mlflow.db
+/mlflow_backup_*.db
+notebooks/.ipynb_checkpoints/
+notebooks/*_testado.ipynb
+notebooks/*.log
+
+# Arquivos auxiliares locais nao destinados ao repositorio
+/Datathon*Databricks*AI Scientist*.pdf
+/reports/ips_investigation.md
+/scripts/audit_ips_distribution.py
