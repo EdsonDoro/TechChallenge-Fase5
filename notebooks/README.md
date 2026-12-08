@@ -4,6 +4,8 @@ Os notebooks apresentam o fluxo analítico em etapas. A lógica reutilizável pe
 
 ## Ordem oficial
 
+O fluxo contém sete arquivos. A numeração 02 é compartilhada por duas etapas distintas: investigação da qualidade e preparação dos dados. A ordem da tabela abaixo é a ordem de execução recomendada.
+
 | Ordem | Arquivo | Objetivo | Entrada/saída principal |
 |---|---|---|---|
 | 1 | `01_analise_exploratoria.ipynb` | Perfil, integridade, cobertura e distribuição | Planilha PEDE; tabelas e gráficos agregados |
@@ -52,7 +54,7 @@ Os experimentos complementares já consolidados estão descritos em [docs/experi
 
 ## Situação de execução
 
-Na rodada de validação local reportada nesta etapa, os notebooks 03, 04, 05 e 06 foram executados integralmente sem erros. A execução dos notebooks exploratórios 01 e 02 também havia sido reportada anteriormente. O notebook `02_preparacao_dados.ipynb` integra a sequência e deve ser executado antes da modelagem.
+As execuções locais reportadas incluem os notebooks de análise exploratória, investigação de qualidade, preparação de dados, modelagem, registro de experimentos, Quality Gate e monitoramento. Os notebooks 03, 04, 05 e 06 foram executados integralmente sem erros na rodada de validação reportada. A preparação dos dados gera as transições longitudinais consumidas pela modelagem.
 
 A confirmação de execução deve ser feita no ambiente local: confira se todas as células terminaram sem erro e se os arquivos de saída esperados foram gerados. Uma célula com `execution_count=null` ou sem saída não constitui evidência de execução.
 

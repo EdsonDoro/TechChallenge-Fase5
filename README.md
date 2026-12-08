@@ -54,7 +54,7 @@ No ambiente local configurado:
 ./.venv/Scripts/python.exe -m pytest -v
 ```
 
-Última execução local reportada: **84 testes aprovados** (18,88 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
+Última execução local reportada em 08/12/2026: **91 testes aprovados** (39,10 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
 
 ## Execução reproduzível
 
@@ -70,7 +70,7 @@ A preparação carrega somente 2022, 2023 e 2024. O treino usa 2022→2023 e a v
 
 ## Notebooks
 
-Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas e regras de execução. Os notebooks 01 a 06 foram executados no ambiente local sem erros reportados. As saídas salvas nos notebooks documentam essa execução; a reprodução depende da planilha original disponível localmente.
+Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas e regras de execução. A sequência oficial contém sete notebooks, numerados de 01 a 06, com duas etapas identificadas como 02: investigação da qualidade e preparação dos dados. As execuções locais reportadas estão detalhadas em `notebooks/README.md`. As saídas salvas documentam as execuções; a reprodução depende da planilha original disponível localmente.
 
 ## Relatórios consolidados
 
