@@ -1,0 +1,5 @@
+experimento,n_validacao,n_treino,mae,rmse,variaveis
+baseline_persistencia,678,570,0.6360020150521141,0.8210015298604983,INDE_atual
+random_forest_completo,678,570,0.6479908038891327,0.8195787524715296,"IAN, IDA, IEG, IAA, IPS, IPV, INDE_atual, idade, ano_ingresso, matematica, portugues, ingles, fase"
+random_forest_restrito,678,570,0.6708624585496048,0.8558779892065513,"INDE_atual, IAA, IAN, idade, ano_ingresso"
+ridge_restrito,678,570,0.6561987347853725,0.8439739190037704,"INDE_atual, IAA, IAN, idade, ano_ingresso"
