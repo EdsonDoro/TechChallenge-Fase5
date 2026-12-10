@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.modeling import temporal_partitions, train_and_evaluate, evaluate_phase_errors
+from src.modeling import temporal_partitions, development_partitions, train_and_evaluate, evaluate_phase_errors
 
 
 def _modeling_data():
@@ -34,6 +34,28 @@ def test_temporal_partitions_fail_when_a_period_is_missing():
     data = data[data.ano_alvo.ne(2025)]
     with pytest.raises(ValueError, match="Partições temporais incompletas"):
         temporal_partitions(data)
+
+
+def test_development_partitions_do_not_require_final_holdout():
+    data = _modeling_data()
+    development = data[data.ano_alvo.ne(2025)].copy()
+
+    train, validation = development_partitions(development)
+
+    assert set(zip(train.ano_referencia, train.ano_alvo)) == {(2022, 2023)}
+    assert set(zip(validation.ano_referencia, validation.ano_alvo)) == {(2023, 2024)}
+    assert len(train) == 12
+    assert len(validation) == 12
+
+
+def test_training_metrics_are_identical_with_or_without_final_holdout():
+    data = _modeling_data()
+    development = data[data.ano_alvo.ne(2025)].copy()
+
+    with_holdout = train_and_evaluate(data)
+    without_holdout = train_and_evaluate(development)
+
+    pd.testing.assert_frame_equal(with_holdout, without_holdout)
 
 
 def test_models_compare_against_baseline_without_using_final_test():
