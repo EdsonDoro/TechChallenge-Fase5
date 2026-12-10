@@ -28,13 +28,13 @@ A avaliação compara um baseline de persistência, Ridge e Random Forest na mes
 
 A partição de validação continha 692 registros; 678 compuseram a comparação comum porque a avaliação do baseline exige INDE atual disponível. Os 14 registros restantes não foram incluídos na coorte comparável.
 
-A persistência obteve o menor MAE. O Random Forest apresentou RMSE marginalmente menor, mas não superou a persistência em MAE. Ridge foi inferior ao baseline nas duas métricas. Assim, a decisão metodologicamente adequada foi não promover os modelos supervisionados.
+A persistência obteve o menor MAE. O Random Forest apresentou RMSE marginalmente menor, mas não superou a persistência em MAE. Ridge foi inferior ao baseline nas duas métricas. Assim, a decisão para uso preditivo/produção é não promover modelos supervisionados. Para cumprir a demonstração didática do fluxo de MLOps, o notebook 07 prepara o registro de uma versão do Random Forest no Unity Catalog Model Registry, sem alterar essa decisão.
 
 ## 5. MLflow e Quality Gate
 
 Os experimentos de baseline, Ridge e Random Forest foram registrados no MLflow com métricas e parâmetros agregados. O Quality Gate estrutural foi executado e aprovou a consistência dos períodos e artefatos verificados. A etapa de promoção, entretanto, reprovou os candidatos porque nenhum superou o MAE da persistência.
 
-A aprovação estrutural não significa promoção de modelo. Não há evidência disponível neste repositório de modelo supervisionado registrado e versionado no Model Registry.
+A aprovação estrutural não significa promoção de modelo. O notebook 07 foi acrescentado para registrar o artefato Random Forest no Unity Catalog com a tag `didactic_only_not_production`. A existência de uma versão ainda depende da execução no workspace e da conferência no Catalog Explorer; até essa confirmação, não declarar o registro como concluído. Mesmo após o registro, o modelo não estará aprovado para produção.
 
 ## 6. Inferência e monitoramento
 
@@ -60,4 +60,4 @@ Foi preparada uma demonstração local do baseline de persistência, identificad
 
 ## 9. Evidências
 
-Consultar `docs/evidence_index.txt` para completar os links de repositório, execuções, MLflow, Quality Gate, testes e materiais finais. Campos ainda não comprovados permanecem explicitamente pendentes.
+Consultar `docs/evidence_index.txt` para completar os links de repositório, execuções, MLflow, Model Registry, Quality Gate, testes e materiais finais. A versão do modelo didático, o link do Catalog Explorer e o Run ID permanecem pendentes até a execução do notebook 07.
