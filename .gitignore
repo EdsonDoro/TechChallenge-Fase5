@@ -20,3 +20,4 @@ notebooks/*.log
 /Datathon*Databricks*AI Scientist*.pdf
 /reports/ips_investigation.md
 /scripts/audit_ips_distribution.py
+data/sample/inference_output.csv
