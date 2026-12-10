@@ -1,0 +1,68 @@
+FIAP TECH CHALLENGE — FASE 5
+ÍNDICE DE EVIDÊNCIAS DA ENTREGA
+
+Repositório GitHub:
+https://github.com/EdsonDoro/TechChallenge-Fase5
+
+Branch de referência:
+docs/inferencia-governanca-entrega
+
+EVIDÊNCIAS A COMPLETAR PELO RESPONSÁVEL
+
+1. Execução dos notebooks no Databricks
+- Workspace / pasta Git:
+[PREENCHER LINK OU IDENTIFICAÇÃO]
+- Evidência da execução dos notebooks 01 a 06:
+[PREENCHER LINK/PRINTS EXPORTADOS]
+Observação: execução relatada pelo responsável não substitui a inclusão dos comprovantes na entrega.
+
+2. MLflow
+- Experimento:
+[PREENCHER LINK DO EXPERIMENTO NO WORKSPACE]
+- Evidência dos três runs e métricas:
+[PREENCHER LINK/PRINT]
+- Model Registry:
+Não há evidência de modelo supervisionado registrado/versionado. A decisão reportada foi não promover candidatos.
+
+3. Quality Gate
+- Execução estrutural:
+[PREENCHER LINK/PRINT]
+- Saída de promoção:
+[PREENCHER LINK/PRINT]
+Resultado conhecido: nenhum candidato superou a persistência em MAE; não promover.
+
+4. Testes automatizados
+- Evidência local reportada: 93 testes aprovados em 21,26 s.
+- Log/artefato dos testes:
+[PREENCHER LINK DO ARTEFATO, SE DISPONÍVEL]
+Nota: resultado local reportado; não afirmar execução dos testes no Databricks.
+
+5. Demonstração de inferência
+- Script: scripts/predict_persistence.py
+- Documentação: docs/inference_demo.md
+- Execução real e saída sintética:
+[PREENCHER LINK/ARTEFATO APÓS EXECUTAR]
+Nota: demonstração local de baseline; não é endpoint implantado.
+
+6. Monitoramento e governança
+- Plano: docs/monitoring_governance_plan.md
+- Monitoramento operacional:
+Não implantado. O notebook 06 não encontrou previsões versionadas.
+
+7. Relatório e apresentação
+- Relatório PDF final:
+[PREENCHER LINK APÓS REVISÃO E EXPORTAÇÃO]
+- Apresentação PPT/PDF:
+[PREENCHER LINK APÓS CRIAÇÃO E REVISÃO]
+
+8. Vídeo (até 5 minutos)
+- Link:
+[PREENCHER APÓS GRAVAÇÃO E PUBLICAÇÃO]
+
+9. Arquivo TXT de links/evidências
+- Este arquivo é o índice-base. Substituir os campos entre colchetes pelos links definitivos antes da entrega.
+
+IMPORTANTE
+- Não incluir planilha bruta, nomes, RA, dados individuais, credenciais ou tokens.
+- Não alegar implantação, registro de modelo, monitoramento operacional ou execução que não esteja comprovada.
+- O holdout 2024→2025 permanece reservado até autorização explícita.
