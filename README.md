@@ -43,8 +43,7 @@ Resultados observados:
 - Quality Gate estrutural: aprovado; partição com 570 registros de treino (2022→2023) e 692 de validação (2023→2024).
 - Avaliação comum dos modelos: 678 registros com INDE atual disponível, usados para comparar baseline e candidatos.
 - MLflow: experimento criado e três execuções registradas (baseline_persistencia, ridge e random_forest).
-- Monitoramento descritivo: duas transições, sem alvos ausentes; disponibilidade do INDE atual de 100% em 2022→2023 e aproximadamente 97,98% em 2023→2024.
-- Monitoramento descritivo: executado para os dois períodos de desenvolvimento. Não havia arquivo de previsões versionadas; o notebook informou que nenhum desempenho operacional foi inferido.
+- Monitoramento descritivo: duas transições, sem alvos ausentes; disponibilidade do INDE atual de 100% em 2022→2023 e aproximadamente 97,98% em 2023→2024. O notebook 06 foi executado sem previsões versionadas e informou que nenhum desempenho operacional foi inferido.
 - Monitoramento operacional conectado: não implementado.
 - Quality Gate estrutural aprovado não equivale à aprovação para promoção de modelo. Os modelos supervisionados permaneceram não promovidos.
 
