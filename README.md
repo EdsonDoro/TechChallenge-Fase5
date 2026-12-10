@@ -26,11 +26,40 @@ Investigar se é possível estimar o INDE do estudante no ano seguinte usando so
 - `docs/longitudinal_findings.md`: achados recentes de erros por fase, distribuição dos erros e limitações da normalização.
 - `data/README.md`: instruções para armazenar os dados localmente.
 
-## Principais conclusões até aqui
+## Principais conclusões
 
 Os experimentos temporais, a divisão agrupada por estudante, o Group K-Fold e as correções históricas não demonstraram ganho consistente sobre a persistência do INDE atual. A persistência permanece como baseline principal. Os resultados e suas limitações estão consolidados em [Matriz de experimentos e decisões](docs/experiment_matrix.md).
 
+Na rodada de validação no Databricks, o baseline também apresentou o menor MAE entre as três execuções registradas. O Random Forest apresentou RMSE ligeiramente menor, mas MAE superior ao baseline; Ridge teve resultados inferiores nas duas métricas. Assim, nenhum modelo supervisionado foi promovido.
+
 Essa conclusão é limitada aos dois períodos de desenvolvimento e não significa que nenhuma abordagem futura possa funcionar com dados adicionais, semântica confirmada e maior histórico.
+
+## Validação no Databricks
+
+Em 10/12/2026, conforme execução reportada e resultados apresentados no workspace Databricks, os sete notebooks da sequência oficial foram executados sem falhas após os ajustes de ambiente e configuração descritos em [notebooks/README.md](notebooks/README.md).
+
+Resultados observados:
+
+- Quality Gate estrutural: aprovado; partição com 570 registros de treino (2022→2023) e 692 de validação (2023→2024).
+- Avaliação comum dos modelos: 678 registros com INDE atual disponível, usados para comparar baseline e candidatos.
+- MLflow: experimento criado e três execuções registradas (baseline_persistencia, ridge e random_forest).
+- Monitoramento descritivo: duas transições, sem alvos ausentes; disponibilidade do INDE atual de 100% em 2022→2023 e aproximadamente 97,98% em 2023→2024.
+- Monitoramento operacional conectado: não implementado.
+- Quality Gate estrutural aprovado não equivale à aprovação para promoção de modelo. Os modelos supervisionados permaneceram não promovidos.
+
+Métricas exibidas na tabela do MLflow (validação; valores arredondados):
+
+| Modelo | MAE | RMSE |
+|---|---:|---:|
+| baseline_persistencia | 0,6360 | 0,8210 |
+| random_forest | 0,6480 | 0,8195 |
+| ridge | 0,7961 | 1,0104 |
+
+O baseline tem o menor MAE, métrica principal definida no projeto. O Random Forest tem RMSE marginalmente menor, mas não supera o baseline em MAE. A decisão registrada é manter a persistência como referência e não promover os modelos supervisionados.
+
+A diferença entre os 692 registros da partição de validação e os 678 efetivamente avaliados decorre da exigência de INDE atual disponível para a comparação comum com o baseline: 14 registros não integram essa avaliação comparável.
+
+A validação no Databricks não utilizou a aba PEDE2025. O período 2024→2025 permanece reservado para avaliação final futura, após congelamento metodológico e autorização explícita.
 
 ## Preparação do ambiente local
 
@@ -38,7 +67,7 @@ Python 3.11 ou superior é recomendado.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -54,7 +83,7 @@ No ambiente local configurado:
 ./.venv/Scripts/python.exe -m pytest -v
 ```
 
-Última execução local reportada em 08/12/2026: **91 testes aprovados** (39,10 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento.
+Última execução local reportada em 08/12/2026: **91 testes aprovados** (39,10 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. Essa informação é referente à execução local reportada, não a uma nova execução no Databricks.
 
 ## Execução reproduzível
 
@@ -70,7 +99,7 @@ A preparação carrega somente 2022, 2023 e 2024. O treino usa 2022→2023 e a v
 
 ## Notebooks
 
-Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas e regras de execução. A sequência oficial contém sete notebooks, numerados de 01 a 06, com duas etapas identificadas como 02: investigação da qualidade e preparação dos dados. As execuções locais reportadas estão detalhadas em `notebooks/README.md`. As saídas salvas documentam as execuções; a reprodução depende da planilha original disponível localmente.
+Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas, instruções locais e registro da execução no Databricks. A sequência oficial contém sete notebooks, numerados de 01 a 06, com duas etapas identificadas como 02: investigação da qualidade e preparação dos dados.
 
 ## Relatórios consolidados
 
