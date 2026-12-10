@@ -52,7 +52,7 @@ Métricas exibidas na tabela do MLflow (validação; valores arredondados):
 | Modelo | MAE | RMSE |
 |---|---:|---:|
 | baseline_persistencia | 0,6360 | 0,8210 |
-| random_forest | 0,6480 | 0,8195 |
+| random_forest | 0,6480 | 0,8196 |
 | ridge | 0,7961 | 1,0104 |
 
 O baseline tem o menor MAE, métrica principal definida no projeto. O Random Forest tem RMSE marginalmente menor, mas não supera o baseline em MAE. A decisão registrada é manter a persistência como referência e não promover os modelos supervisionados.
