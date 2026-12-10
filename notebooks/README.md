@@ -13,7 +13,7 @@ O fluxo contém sete arquivos. A numeração 02 é compartilhada por duas etapas
 | 3 | `02_preparacao_dados.ipynb` | Construção e validação das transições | Gera `data/processed/student_year_transitions.csv` |
 | 4 | `03_modelagem.ipynb` | Treino temporal, baseline e candidatos | Gera `model_validation_metrics.csv` |
 | 5 | `04_mlflow_experimentos.ipynb` | Registro de métricas agregadas | Usa a mesma avaliação do notebook 03 |
-| 6 | `05_quality_gate.ipynb` | Verificação estrutural e decisão de promoção | Consome base e métricas dos notebooks 03/04 |
+| 6 | `05_quality_gate.ipynb` | Verificação estrutural e elegibilidade para revisão preditiva | Consome base e métricas dos notebooks 03/04 |
 | 7 | `06_monitoramento.ipynb` | Cobertura e acompanhamento descritivo | Consome a base longitudinal e previsões agregadas opcionais |
 
 ## Preparação e execução local
@@ -22,13 +22,14 @@ Execute tudo a partir da raiz do repositório, com o ambiente virtual ativo. A p
 
 `data/raw/BASE DE DADOS PEDE - DATATHON.xlsx`
 
-Instale as dependências:
+Instale as dependências, incluindo JupyterLab e o kernel IPython:
 
-```bash
+```powershell
 python -m pip install -r requirements.txt
+python -m jupyter lab
 ```
 
-Abra o Jupyter a partir da raiz do projeto e execute os notebooks na ordem acima, de cima para baixo, usando **Restart Kernel and Run All** em cada notebook. Não execute o notebook 04 antes do 03, nem o 05/06 antes da geração da base e das métricas.
+Execute o comando a partir da raiz do projeto. No JupyterLab, selecione o kernel do ambiente virtual e execute os notebooks na ordem acima, de cima para baixo, usando **Restart Kernel and Run All** em cada notebook. Não execute o notebook 04 antes do 03, nem o 05/06 antes da geração da base e das métricas.
 
 Alternativa reproduzível por scripts para preparação e comparação principal:
 
@@ -82,7 +83,7 @@ A aprovação estrutural do Quality Gate não deve ser interpretada como aprova�
 
 ## Situação dos testes automatizados
 
-A última execução local reportada em 08/12/2026 registrou 91 testes aprovados. Essa contagem não representa uma nova execução de testes no Databricks nesta rodada.
+A última execução local reportada em 10/12/2026 registrou **93 testes aprovados em 20,68 segundos**. Essa contagem corresponde à execução local da suíte completa e não representa uma execução de testes no Databricks.
 
 ## Privacidade e reprodutibilidade
 
