@@ -59,7 +59,7 @@ Em 10/12/2026, o responsável pelo projeto confirmou a execução integral dos s
 - Foi necessário instalar `openpyxl` no ambiente do notebook com `%pip install openpyxl`.
 - Os notebooks executaram as leituras das abas PEDE2022, PEDE2023 e PEDE2024; PEDE2025 não foi carregada no fluxo de desenvolvimento.
 - No notebook 04, o experimento MLflow foi configurado com caminho absoluto no Workspace, conforme exigência do Databricks. O experimento recebeu três execuções: `baseline_persistencia`, `ridge` e `random_forest`.
-- O notebook 05 informou: “Quality Gate estrutural aprovado; períodos: 570 treino e 692 validação”.
+- O notebook 05 informou: “Quality Gate estrutural aprovado; períodos: 570 treino e 692 validação”. Na reexecução após a revisão do critério de promoção, exibiu: “REPROVADO PARA PROMOÇÃO: nenhum candidato superou a persistência em MAE. MAE baseline: 0.6360”. A reprovação refere-se à promoção dos candidatos; o Quality Gate estrutural continua aprovado.
 - A avaliação comum dos três modelos usou 678 registros com INDE atual disponível.
 - O notebook 06 gerou resumo descritivo para 2022→2023 (570 registros, nenhum alvo ausente, INDE atual disponível em 100%) e 2023→2024 (692 registros, nenhum alvo ausente, INDE atual disponível em aproximadamente 97,98%).
 - O notebook 06 foi executado integralmente. Como não havia arquivo de previsões versionadas, informou: “Sem previsões versionadas para monitorar. Nenhum desempenho operacional foi inferido.”
@@ -83,7 +83,7 @@ A aprovação estrutural do Quality Gate não deve ser interpretada como aprova�
 
 ## Situação dos testes automatizados
 
-A última execução local reportada em 10/12/2026 registrou **93 testes aprovados em 20,68 segundos**. Essa contagem corresponde à execução local da suíte completa e não representa uma execução de testes no Databricks.
+A última execução local reportada em 10/12/2026 registrou **93 testes aprovados em 21,26 segundos**. Essa contagem corresponde à execução local da suíte completa e não representa uma execução de testes no Databricks.
 
 ## Privacidade e reprodutibilidade
 
