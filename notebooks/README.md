@@ -72,7 +72,7 @@ Valores aproximados apresentados na tabela de validação do workspace:
 | Modelo | MAE | RMSE |
 |---|---:|---:|
 | `baseline_persistencia` | 0,6360 | 0,8210 |
-| `random_forest` | 0,6480 | 0,8195 |
+| `random_forest` | 0,6480 | 0,8196 |
 | `ridge` | 0,7961 | 1,0104 |
 
 O MAE é a métrica principal. A persistência apresentou o menor MAE e permanece como referência. O Random Forest apresentou RMSE ligeiramente menor, mas não superou a persistência em MAE. Ridge teve desempenho inferior nas duas métricas. Nenhum modelo supervisionado foi promovido.
