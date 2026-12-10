@@ -14,6 +14,8 @@ EVIDÊNCIAS A COMPLETAR PELO RESPONSÁVEL
 [PREENCHER LINK OU IDENTIFICAÇÃO]
 - Evidência da execução dos notebooks 01 a 06:
 [PREENCHER LINK/PRINTS EXPORTADOS]
+- Evidência adicional do notebook 07 (Model Registry):
+[PREENCHER APÓS EXECUÇÃO]
 Observação: execução relatada pelo responsável não substitui a inclusão dos comprovantes na entrega.
 
 2. MLflow
@@ -21,8 +23,14 @@ Observação: execução relatada pelo responsável não substitui a inclusão d
 [PREENCHER LINK DO EXPERIMENTO NO WORKSPACE]
 - Evidência dos três runs e métricas:
 [PREENCHER LINK/PRINT]
-- Model Registry:
-Não há evidência de modelo supervisionado registrado/versionado. A decisão reportada foi não promover candidatos.
+- Model Registry (notebook 07 — demonstração didática):
+Modelo esperado: `workspace.default.pede_random_forest_didatico`
+Status: PENDENTE DE EXECUÇÃO E VERIFICAÇÃO
+- Link do modelo no Catalog Explorer e versão criada:
+[PREENCHER APÓS EXECUÇÃO]
+- Run ID associado:
+[PREENCHER APÓS EXECUÇÃO]
+Observação: registro didático, não aprovado para produção; não criar alias Champion nem endpoint.
 
 3. Quality Gate
 - Execução estrutural:
@@ -64,5 +72,5 @@ Não implantado. O notebook 06 não encontrou previsões versionadas.
 
 IMPORTANTE
 - Não incluir planilha bruta, nomes, RA, dados individuais, credenciais ou tokens.
-- Não alegar implantação, registro de modelo, monitoramento operacional ou execução que não esteja comprovada.
+- Não alegar implantação, monitoramento operacional ou execução que não esteja comprovada. O registro didático só poderá ser declarado após verificar a versão no Unity Catalog.
 - O holdout 2024→2025 permanece reservado até autorização explícita.
