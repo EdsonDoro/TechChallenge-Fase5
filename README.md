@@ -78,12 +78,22 @@ Coloque a planilha original em `data/raw/BASE DE DADOS PEDE - DATATHON.xlsx`. O 
 
 No ambiente local configurado:
 
-```bash
-./.venv/Scripts/python.exe -m py_compile src/*.py scripts/*.py
-./.venv/Scripts/python.exe -m pytest -v
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+$arquivos = @(
+    (Get-ChildItem "src" -Filter "*.py" -Recurse).FullName
+    (Get-ChildItem "scripts" -Filter "*.py" -Recurse).FullName
+)
+foreach ($arquivo in $arquivos) {
+    & $python -m py_compile $arquivo
+    if ($LASTEXITCODE -ne 0) { throw "Falha na compilação: $arquivo" }
+}
+Write-Host "Todos os arquivos Python foram compilados."
+& $python -m pytest -v
+if ($LASTEXITCODE -ne 0) { throw "A suíte de testes falhou." }
 ```
 
-Última execução local reportada em 08/12/2026: **91 testes aprovados** (39,10 s). Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. Essa informação é referente à execução local reportada, não a uma nova execução no Databricks.
+Última execução local reportada em 10/12/2026: **93 testes aprovados em 20,68 s**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. Essa evidência corresponde à execução local reportada; não representa uma execução de testes no Databricks.
 
 ## Execução reproduzível
 
