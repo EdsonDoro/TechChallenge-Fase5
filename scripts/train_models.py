@@ -1,6 +1,6 @@
 """Treina candidatos e compara com baseline em validação temporal 2023→2024.
 
-O período 2024→2025 é separado, mas não utilizado nesta etapa.
+O fluxo utiliza exclusivamente treino 2022→2023 e validação 2023→2024. Não exige nem consulta o holdout 2024→2025.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 from src.data import validate_transition_dataset
-from src.modeling import temporal_partitions, train_and_evaluate
+from src.modeling import development_partitions, train_and_evaluate
 
 
 def main() -> None:
@@ -31,11 +31,11 @@ def main() -> None:
     if issues:
         raise SystemExit("QUALITY GATE REPROVADO:\n- " + "\n- ".join(issues))
 
-    train, validation, final_test = temporal_partitions(data)
-    print("=== Partições temporais ===")
+    train, validation = development_partitions(data)
+    print("=== Partições de desenvolvimento ===")
     print(f"Treino 2022→2023: {len(train)} linhas")
     print(f"Validação 2023→2024: {len(validation)} linhas")
-    print(f"Teste final 2024→2025: {len(final_test)} linhas (RESERVADO; não utilizado)")
+    print("Holdout 2024→2025: não carregado nem consultado neste fluxo.")
 
     results = train_and_evaluate(data)
     output_dir = ROOT / args.output_dir
