@@ -61,6 +61,7 @@ Em 10/12/2026, o responsável pelo projeto confirmou a execução integral dos s
 - O notebook 05 informou: “Quality Gate estrutural aprovado; períodos: 570 treino e 692 validação”.
 - A avaliação comum dos três modelos usou 678 registros com INDE atual disponível.
 - O notebook 06 gerou resumo descritivo para 2022→2023 (570 registros, nenhum alvo ausente, INDE atual disponível em 100%) e 2023→2024 (692 registros, nenhum alvo ausente, INDE atual disponível em aproximadamente 97,98%).
+- O notebook 06 foi executado integralmente. Como não havia arquivo de previsões versionadas, informou: “Sem previsões versionadas para monitorar. Nenhum desempenho operacional foi inferido.”
 - O monitoramento é demonstrativo/descritivo; não há monitoramento operacional conectado.
 
 ### Métricas registradas no MLflow
