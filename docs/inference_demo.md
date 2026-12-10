@@ -10,7 +10,7 @@ Esta demonstração permite executar uma inferência reproduzível sem treinar o
 
 O baseline foi mantido como referência porque obteve o menor MAE na validação 2023→2024 (MAE 0,6360). O Random Forest apresentou RMSE marginalmente menor, mas MAE maior (0,6480); Ridge foi inferior nas duas métricas. Portanto, nenhum modelo supervisionado foi promovido.
 
-**Esta demonstração não é um endpoint, serviço implantado, aplicação cliente ou modelo registrado no MLflow Model Registry.** Ela não representa monitoramento operacional e não autoriza decisões automatizadas sobre estudantes.
+**Esta demonstração do baseline não é um endpoint, serviço implantado ou aplicação cliente.** Separadamente, o notebook `07_model_registry_didatico.ipynb` foi preparado para registrar o Random Forest no Unity Catalog Model Registry exclusivamente para demonstrar versionamento. Esse registro não representa aprovação produtiva nem substitui o baseline de persistência. A execução do notebook 07 ainda precisa ser comprovada no workspace.
 
 ## Execução local
 
@@ -38,5 +38,6 @@ A saída contém o número da linha, a estimativa e a identificação do método
 - A regra apenas replica o INDE atual; não aprende padrões.
 - A avaliação reportada é temporal e restrita aos períodos de desenvolvimento.
 - A demonstração não acessa PEDE2025 nem a transição 2024→2025.
+- O registro didático do Random Forest não altera a decisão do Quality Gate e não deve receber alias `Champion`.
 - A execução local do script ainda precisa ser registrada como evidência pelo responsável pela entrega.
 - Qualquer uso real exigiria validação de dados, controles de acesso, avaliação de impacto, revisão humana e aprovação institucional.
