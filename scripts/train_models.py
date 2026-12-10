@@ -35,7 +35,7 @@ def main() -> None:
     print("=== Partições de desenvolvimento ===")
     print(f"Treino 2022→2023: {len(train)} linhas")
     print(f"Validação 2023→2024: {len(validation)} linhas")
-    print("Holdout 2024→2025: não carregado nem consultado neste fluxo.")
+    print("Holdout 2024→2025: reservado; não utilizado nem avaliado neste fluxo.")
 
     results = train_and_evaluate(data)
     output_dir = ROOT / args.output_dir
