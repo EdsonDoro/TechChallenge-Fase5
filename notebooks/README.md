@@ -16,7 +16,7 @@ O fluxo contém sete arquivos. A numeração 02 é compartilhada por duas etapas
 | 6 | `05_quality_gate.ipynb` | Verificação estrutural e decisão de promoção | Consome base e métricas dos notebooks 03/04 |
 | 7 | `06_monitoramento.ipynb` | Cobertura e acompanhamento descritivo | Consome a base longitudinal e previsões agregadas opcionais |
 
-## Preparação e execução
+## Preparação e execução local
 
 Execute tudo a partir da raiz do repositório, com o ambiente virtual ativo. A planilha deve estar em:
 
@@ -38,8 +38,6 @@ python scripts/train_models.py
 python -m pytest -v
 ```
 
-Os experimentos complementares já consolidados estão descritos em [docs/experiment_matrix.md](../docs/experiment_matrix.md). Não é necessário repetir as investigações exploratórias de IPS para executar a entrega.
-
 ## Regras metodológicas obrigatórias
 
 - Carregar somente PEDE2022, PEDE2023 e PEDE2024 durante desenvolvimento.
@@ -52,12 +50,41 @@ Os experimentos complementares já consolidados estão descritos em [docs/experi
 - MLflow registra somente parâmetros e métricas agregadas; não registrar linhas individuais, RA ou nomes.
 - O notebook de monitoramento é demonstrativo/descritivo; não existe monitoramento operacional conectado.
 
-## Situação de execução
+## Registro da execução no Databricks
 
-Os sete notebooks da sequência oficial foram executados localmente e concluídos sem erros, conforme validação reportada pelo responsável pelo projeto. Isso inclui análise exploratória, investigação de qualidade, preparação de dados, modelagem, registro de experimentos, Quality Gate e monitoramento.
+Em 10/12/2026, o responsável pelo projeto confirmou a execução integral dos sete notebooks no workspace Databricks, sem falhas após ajustes de ambiente e configuração.
 
-As execuções não ocorreram necessariamente na mesma rodada: os notebooks 03, 04, 05 e 06 foram executados integralmente na rodada de validação mais recente; os notebooks 01 e 02 já haviam sido executados anteriormente. As saídas salvas documentam essas execuções. A reprodução depende da disponibilidade local da planilha original e do ambiente configurado.
+- A planilha original foi armazenada fora do repositório, no Volume gerenciado `/Volumes/workspace/default/pede_raw/`.
+- Foi necessário instalar `openpyxl` no ambiente do notebook com `%pip install openpyxl`.
+- Os notebooks executaram as leituras das abas PEDE2022, PEDE2023 e PEDE2024; PEDE2025 não foi carregada no fluxo de desenvolvimento.
+- No notebook 04, o experimento MLflow foi configurado com caminho absoluto no Workspace, conforme exigência do Databricks. O experimento recebeu três execuções: `baseline_persistencia`, `ridge` e `random_forest`.
+- O notebook 05 informou: “Quality Gate estrutural aprovado; períodos: 570 treino e 692 validação”.
+- A avaliação comum dos três modelos usou 678 registros com INDE atual disponível.
+- O notebook 06 gerou resumo descritivo para 2022→2023 (570 registros, nenhum alvo ausente, INDE atual disponível em 100%) e 2023→2024 (692 registros, nenhum alvo ausente, INDE atual disponível em aproximadamente 97,98%).
+- O monitoramento é demonstrativo/descritivo; não há monitoramento operacional conectado.
 
-## Privacidade
+### Métricas registradas no MLflow
 
-A planilha original e os arquivos com registros individuais devem permanecer locais e fora do Git. Não publique outputs que contenham RA, nomes ou informações que permitam reidentificação.
+Valores aproximados apresentados na tabela de validação do workspace:
+
+| Modelo | MAE | RMSE |
+|---|---:|---:|
+| `baseline_persistencia` | 0,6360 | 0,8210 |
+| `random_forest` | 0,6480 | 0,8195 |
+| `ridge` | 0,7961 | 1,0104 |
+
+O MAE é a métrica principal. A persistência apresentou o menor MAE e permanece como referência. O Random Forest apresentou RMSE ligeiramente menor, mas não superou a persistência em MAE. Ridge teve desempenho inferior nas duas métricas. Nenhum modelo supervisionado foi promovido.
+
+Os 692 registros da partição de validação não equivalem ao número de observações avaliadas: 678 tinham INDE atual disponível para a comparação comum com o baseline. Os 14 restantes não entraram nessa comparação.
+
+A aprovação estrutural do Quality Gate não deve ser interpretada como aprovação para promoção de modelo. A decisão preditiva continua sendo não promover os modelos supervisionados.
+
+## Situação dos testes automatizados
+
+A última execução local reportada em 08/12/2026 registrou 91 testes aprovados. Essa contagem não representa uma nova execução de testes no Databricks nesta rodada.
+
+## Privacidade e reprodutibilidade
+
+A planilha original e os arquivos com registros individuais devem permanecer fora do Git. Os resultados publicados devem ser agregados e não conter RA, nomes ou informações que permitam reidentificação.
+
+Os caminhos locais e do Volume Databricks são configurações de ambiente. Antes de executar os notebooks em outro ambiente, ajuste somente a variável de caminho da planilha para o local apropriado, sem alterar os anos permitidos nem a estratégia temporal.
