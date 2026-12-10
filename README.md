@@ -135,3 +135,12 @@ Os relatórios usam somente PEDE2022, PEDE2023 e PEDE2024. O RA é utilizado ape
 ## Privacidade e uso responsável
 
 A base de origem contém informações de estudantes. Não publique a planilha, nomes, RA, registros individuais ou saídas que permitam reidentificação. Qualquer resultado deve ser interpretado como apoio à análise, com revisão humana e atenção às limitações de cobertura, semântica e comparabilidade.
+
+## Inferência de referência, monitoramento e entrega
+
+- [Demonstração de inferência](docs/inference_demo.md): execução local do baseline de persistência com entrada sintética. Não é endpoint nem modelo supervisionado promovido.
+- [Plano de monitoramento e governança](docs/monitoring_governance_plan.md): controles propostos, status atual e pendências para eventual operação.
+- [Rascunho do relatório final](reports/relatorio_final_rascunho.md): consolidação dos resultados e limitações para revisão antes da exportação em PDF.
+- [Índice de evidências](docs/evidence_index.txt): campos para inserir links reais do Databricks, MLflow, testes, apresentação e vídeo.
+
+A demonstração de inferência replica o INDE atual como referência e rejeita ausências; não treina modelo, não acessa PEDE2025 e não substitui implantação ou consumo por uma aplicação. O notebook 06 não encontrou previsões versionadas, portanto não existe monitoramento operacional comprovado. Os materiais finais e os comprovantes ainda precisam ser completados com evidências reais.
