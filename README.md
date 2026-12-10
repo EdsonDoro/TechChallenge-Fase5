@@ -57,6 +57,8 @@ Métricas exibidas na tabela do MLflow (validação; valores arredondados):
 
 O baseline tem o menor MAE, métrica principal definida no projeto. O Random Forest tem RMSE marginalmente menor, mas não supera o baseline em MAE. A decisão registrada é manter a persistência como referência e não promover os modelos supervisionados.
 
+Na reexecução final do notebook 05, o Quality Gate exibiu: “REPROVADO PARA PROMOÇÃO: nenhum candidato superou a persistência em MAE. MAE baseline: 0.6360”. O resultado confirma a decisão de não promover candidatos; a reprovação é do critério de promoção, não da execução do notebook nem da integridade estrutural.
+
 A diferença entre os 692 registros da partição de validação e os 678 efetivamente avaliados decorre da exigência de INDE atual disponível para a comparação comum com o baseline: 14 registros não integram essa avaliação comparável.
 
 A validação no Databricks não utilizou a aba PEDE2025. O período 2024→2025 permanece reservado para avaliação final futura, após congelamento metodológico e autorização explícita.
@@ -93,7 +95,7 @@ Write-Host "Todos os arquivos Python foram compilados."
 if ($LASTEXITCODE -ne 0) { throw "A suíte de testes falhou." }
 ```
 
-Última execução local reportada em 10/12/2026: **93 testes aprovados em 20,68 s**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. Essa evidência corresponde à execução local reportada; não representa uma execução de testes no Databricks.
+Última execução local reportada em 10/12/2026: **93 testes aprovados em 21,26 s**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. Essa evidência corresponde à execução local reportada; não representa uma execução de testes no Databricks.
 
 ## Execução reproduzível
 
