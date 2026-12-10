@@ -4,7 +4,7 @@ Os notebooks apresentam o fluxo analítico em etapas. A lógica reutilizável pe
 
 ## Ordem oficial
 
-O fluxo contém sete arquivos. A numeração 02 é compartilhada por duas etapas distintas: investigação da qualidade e preparação dos dados. A ordem da tabela abaixo é a ordem de execução recomendada.
+O fluxo contém oito arquivos. A numeração 02 é compartilhada por duas etapas distintas: investigação da qualidade e preparação dos dados. O notebook 07 é uma etapa adicional e opcional para demonstrar o Model Registry após os sete notebooks originais.
 
 | Ordem | Arquivo | Objetivo | Entrada/saída principal |
 |---|---|---|---|
@@ -15,6 +15,7 @@ O fluxo contém sete arquivos. A numeração 02 é compartilhada por duas etapas
 | 5 | `04_mlflow_experimentos.ipynb` | Registro de métricas agregadas | Usa a mesma avaliação do notebook 03 |
 | 6 | `05_quality_gate.ipynb` | Verificação estrutural e elegibilidade para revisão preditiva | Consome base e métricas dos notebooks 03/04 |
 | 7 | `06_monitoramento.ipynb` | Cobertura e acompanhamento descritivo | Consome a base longitudinal e previsões agregadas opcionais |
+| 8 | `07_model_registry_didatico.ipynb` | Treino controlado do Random Forest e registro de uma versão didática no Unity Catalog | Registra artefato supervisionado treinado somente em 2022→2023; não promove para produção |
 
 ## Preparação e execução local
 
@@ -47,13 +48,14 @@ python -m pytest -v
 - RA é somente chave técnica de pareamento. Não usar como preditor, não exibir e não exportar em relatórios.
 - Não converter ausências em zero, não imputar na exploração e não corrigir valores acima de 10 automaticamente.
 - Não tratar códigos de fase parecidos como equivalência curricular.
-- Persistência do INDE atual permanece como baseline principal. Os modelos supervisionados não foram promovidos.
+- Persistência do INDE atual permanece como baseline principal e vencedora pelo MAE. Nenhum modelo supervisionado está aprovado para produção.
+- O notebook 07 registra o Random Forest apenas para demonstrar versionamento; a tag `didactic_only_not_production` deve permanecer e não deve ser criado alias `Champion`.
 - MLflow registra somente parâmetros e métricas agregadas; não registrar linhas individuais, RA ou nomes.
 - O notebook de monitoramento é demonstrativo/descritivo; não existe monitoramento operacional conectado.
 
 ## Registro da execução no Databricks
 
-Em 10/12/2026, o responsável pelo projeto confirmou a execução integral dos sete notebooks no workspace Databricks, sem falhas após ajustes de ambiente e configuração.
+Em 10/12/2026, o responsável confirmou a execução integral dos sete notebooks originais no workspace Databricks, sem falhas após ajustes de ambiente e configuração. O notebook 07 foi adicionado posteriormente e ainda depende de execução.
 
 - A planilha original foi armazenada fora do repositório, no Volume gerenciado `/Volumes/workspace/default/pede_raw/`.
 - Foi necessário instalar `openpyxl` no ambiente do notebook com `%pip install openpyxl`.
@@ -64,6 +66,7 @@ Em 10/12/2026, o responsável pelo projeto confirmou a execução integral dos s
 - O notebook 06 gerou resumo descritivo para 2022→2023 (570 registros, nenhum alvo ausente, INDE atual disponível em 100%) e 2023→2024 (692 registros, nenhum alvo ausente, INDE atual disponível em aproximadamente 97,98%).
 - O notebook 06 foi executado integralmente. Como não havia arquivo de previsões versionadas, informou: “Sem previsões versionadas para monitorar. Nenhum desempenho operacional foi inferido.”
 - O monitoramento é demonstrativo/descritivo; não há monitoramento operacional conectado.
+- O notebook 07 foi preparado para registrar uma versão didática do Random Forest no Unity Catalog; a execução e a existência da versão ainda não estão comprovadas.
 
 ### Métricas registradas no MLflow
 
@@ -75,11 +78,17 @@ Valores aproximados apresentados na tabela de validação do workspace:
 | `random_forest` | 0,6480 | 0,8196 |
 | `ridge` | 0,7961 | 1,0104 |
 
-O MAE é a métrica principal. A persistência apresentou o menor MAE e permanece como referência. O Random Forest apresentou RMSE ligeiramente menor, mas não superou a persistência em MAE. Ridge teve desempenho inferior nas duas métricas. Nenhum modelo supervisionado foi promovido.
+O MAE é a métrica principal. A persistência apresentou o menor MAE e permanece como referência. O Random Forest apresentou RMSE ligeiramente menor, mas não superou a persistência em MAE. Ridge teve desempenho inferior nas duas métricas. Nenhum modelo supervisionado foi aprovado para produção. O Random Forest pode ser registrado no notebook 07 exclusivamente para demonstrar o Model Registry, sem alterar a decisão do Quality Gate.
 
 Os 692 registros da partição de validação não equivalem ao número de observações avaliadas: 678 tinham INDE atual disponível para a comparação comum com o baseline. Os 14 restantes não entraram nessa comparação.
 
-A aprovação estrutural do Quality Gate não deve ser interpretada como aprovação para promoção de modelo. A decisão preditiva continua sendo não promover os modelos supervisionados.
+A aprovação estrutural do Quality Gate não deve ser interpretada como aprovação para promoção de modelo. A decisão produtiva continua sendo não promover os modelos supervisionados. O notebook 07 é uma demonstração separada de registro didático e ainda precisa de execução e evidência no workspace.
+
+## Notebook 07 — registro didático no Model Registry
+
+Execute somente depois dos notebooks 02, 03 e 04. O notebook treina o mesmo pipeline Random Forest com os parâmetros já definidos no projeto (`n_estimators=300`, `min_samples_leaf=3`, `random_state=42`), usando exclusivamente 2022→2023. Ele não utiliza a validação para retreino, não acessa PEDE2025 e não modifica o Quality Gate.
+
+O registro é direcionado a `workspace.default.pede_random_forest_didatico`, com URI de registry `databricks-uc`. O usuário precisa de `USE CATALOG`, `USE SCHEMA` e `CREATE MODEL` no catálogo/schema. A execução só estará comprovada depois de confirmar uma versão associada ao run no Catalog Explorer. Não atribuir alias `Champion`, não criar endpoint e não chamar o modelo de aprovado para produção. Se houver erro de permissão ou de compatibilidade de MLflow, interrompa e registre a mensagem; não contorne alterando o catálogo ou o modelo.
 
 ## Situação dos testes automatizados
 
