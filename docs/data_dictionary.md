@@ -2,16 +2,15 @@
 
 ## 1. Escopo
 
-Fonte: `BASE DE DADOS PEDE - DATATHON.xlsx`, abas anuais PEDE2022 a PEDE2025.
+Fonte de desenvolvimento: `BASE DE DADOS PEDE - DATATHON.xlsx`, abas PEDE2022, PEDE2023 e PEDE2024. O escopo deste dicionário acompanha exclusivamente os períodos de desenvolvimento; a aba PEDE2025 e a transição 2024→2025 não fazem parte das evidências, contagens ou análises aqui documentadas.
 
 | Ano | Aba | Registros |
 |---|---|---:|
 | 2022 | PEDE2022 | 860 |
 | 2023 | PEDE2023 | 1.014 |
 | 2024 | PEDE2024 | 1.156 |
-| 2025 | PEDE2025 | 1.062 |
 
-Os totais são registros por aba, não estudantes únicos no período. A unidade proposta para modelagem é a transição estudante-ano: dados de t estimam o INDE do mesmo estudante em t+1. RA serve exclusivamente para pareamento.
+Os totais são registros por aba, não estudantes únicos no período. A unidade proposta para modelagem é a transição estudante-ano: dados de t estimam o INDE do mesmo estudante em t+1. RA serve exclusivamente para pareamento. O holdout 2024→2025 permanece reservado e não é usado para completar este dicionário.
 
 ## 2. Dicionário conceitual
 
@@ -29,8 +28,8 @@ As definições seguem a documentação PEDE disponível no projeto. Ausência d
 | IPS | Indicador psicossocial; média das avaliações comportamental, emocional e social | Feature candidata |
 | IPP | Indicador psicopedagógico; média das avaliações pedagógicas | Feature somente onde aplicável |
 | IPV | Indicador de ponto de virada; evolução longitudinal acadêmica, de engajamento e emocional | Feature candidata; investigar IPV=10,010 em 2023 |
-| ITP | Indicador específico da metodologia da Fase 11 | Não localizado nos cabeçalhos das quatro abas; não substituir por IPP |
-| OE | Indicador específico da metodologia da Fase 11 | Não localizado nos cabeçalhos das quatro abas; não substituir por IPV |
+| ITP | Indicador específico da metodologia da Fase 11 | Não localizado nos cabeçalhos das três abas de desenvolvimento; não substituir por IPP |
+| OE | Indicador específico da metodologia da Fase 11 | Não localizado nos cabeçalhos das três abas de desenvolvimento; não substituir por IPV |
 | Idade | Idade registrada na fonte | Feature candidata após validar conversão e coerência temporal |
 | Fase | Fase/modalidade educacional | Preservar rótulo original; número isolado não representa equivalência entre anos |
 | Ano ingresso | Ano de ingresso no programa | Feature candidata após validar consistência |
@@ -74,7 +73,7 @@ Na aba 2023, INDE 23 está totalmente vazio e não participa de comparações. A
 
 As colunas selecionadas não são idênticas às colunas históricas nas linhas comparáveis. As correlações são moderadas e não estabelecem equivalência conceitual. A seleção por nome/ano e disponibilidade continua sendo uma regra operacional, não uma confirmação documental de qual campo representa o INDE oficial para cada finalidade. Não reinterpretar os campos históricos como INDE atual ou futuro sem documentação da fonte.
 
-A aba 2025 não foi aberta nesta auditoria; seus valores não são atualizados aqui. O relatório não exporta RA ou nomes.
+Esta auditoria limita-se às abas PEDE2022, PEDE2023 e PEDE2024. A aba PEDE2025 não integra o escopo deste documento. O relatório não exporta RA ou nomes.
  
 ### 3.2 Valores fora do intervalo esperado
 
@@ -85,7 +84,7 @@ Preservar os valores originais até esclarecimento com a fonte. Não aplicar cli
 
 ### 3.3 Ausências e Fase 11
 
-A disponibilidade varia por ano, fase e indicador. Não foram encontrados cabeçalhos ITP/OE nas quatro abas, embora tenham sido identificados 30 registros da Fase 11/Casa em 2025. Isso é uma limitação do arquivo analisado; não prova que ITP/OE sejam equivalentes a IPP/IPV.
+A disponibilidade varia por ano, fase e indicador. Não foram encontrados cabeçalhos ITP/OE nas três abas de desenvolvimento. Isso é uma limitação do arquivo analisado; não prova que ITP/OE sejam equivalentes a IPP/IPV. A documentação conceitual da Fase 11 não substitui a evidência de disponibilidade dessas variáveis nos dados de desenvolvimento.
 
 A cobertura de Inglês também é menor e variável. Não preencher ausência com zero.
 
@@ -93,7 +92,7 @@ A cobertura de Inglês também é menor e variável. Não preencher ausência co
 
 Foi adicionada a rotina `scripts/audit_missingness.py`, implementada em `src/missingness_audit.py`. Ela gera `data/processed/missingness_by_phase.csv`, com uma linha por período, rótulo original de fase e variável auditada. O relatório apresenta total de registros, quantidade preenchida, quantidade ausente, percentual ausente e, para cada variável, quantos registros sem INDE atual ainda possuem aquela variável preenchida.
 
-A auditoria cobre somente 2022→2023 e 2023→2024. O holdout 2024→2025 é excluído por construção. O arquivo é agregado e não exporta RA ou nomes. A presença de outro indicador em registros sem INDE atual demonstra apenas disponibilidade observada; não determina por si só se a ausência é estrutural, não aplicável ou falha de coleta.
+A auditoria cobre somente 2022→2023 e 2023→2024. O holdout 2024→2025 permanece fora do processamento. O arquivo é agregado e não exporta RA ou nomes. A presença de outro indicador em registros sem INDE atual demonstra apenas disponibilidade observada; não determina por si só se a ausência é estrutural, não aplicável ou falha de coleta.
 
 ## 4. Regras de preparação propostas
 
@@ -108,28 +107,16 @@ A auditoria cobre somente 2022→2023 e 2023→2024. O holdout 2024→2025 é ex
 9. Preservar a fase original e aplicar a equivalência PEDE de forma explícita; não mapear apenas pelo número.
 10. Fazer imputação, codificação e seleção dentro do pipeline, ajustadas somente nos dados de treino.
 
-## 5. Equivalência informada entre fases 2024 e 2025
+## 5. Comparabilidade das fases
 
-| Fase 2024 | Correspondência 2025 |
-|---|---|
-| Alfa-G0/G1 e Alfa-G2/G3 | Alfa e Fase 1 |
-| Fase 1 | Fase 2 |
-| Fase 2 | Fase 3 |
-| Fase 3 | Fase 4 |
-| Fase 4 | Fase 5 |
-| Fase 5 | Fases 6 e 7 |
-| Fase 6 | Fases 8 e 9 |
-| Fase 7 | Fase 10 |
-| Fase 7, turma 7E | Fase 11 — Casa Mágica |
-| Fase 8 | Fase 12 — Universitários |
-| Fase 9 | Fase 13 — Formados |
+As análises deste projeto preservam os rótulos originais de fase em cada ano de desenvolvimento. Não há, neste documento, uma tabela de equivalência curricular validada entre 2022, 2023 e 2024. Portanto, não agrupar fases de anos diferentes apenas por semelhança textual ou numérica. Qualquer correspondência futura exige documentação independente e validação antes de ser usada em features, métricas ou interpretação dos resultados.
 
-Há relações de uma fase para duas fases e uma exceção de turma; não fazer mapeamento simplista.
+A correspondência entre 2024 e 2025 não é incluída aqui: o período 2024→2025 está reservado como holdout e não participa da investigação de desenvolvimento.
 
 ## 6. Validação e modelagem
 
-- Construir transições 2022→2023, 2023→2024 e 2024→2025.
-- Usar as duas primeiras para desenvolvimento inicial e reservar 2024→2025 como teste temporal final.
+- Construir, durante o desenvolvimento, somente as transições 2022→2023 e 2023→2024.
+- Manter 2024→2025 fora da preparação, exploração, seleção, ajuste, treino e monitoramento até o congelamento metodológico e autorização explícita para a avaliação final.
 - Comparar baseline de persistência (`INDE_futuro_estimado = INDE_atual`) com modelos supervisionados.
 - Reportar MAE e RMSE, erro por fase/ano e tamanho da amostra.
 - Explicitar a dependência entre observações do mesmo estudante; avaliar agrupamento por RA quando viável, sem usar RA como feature.
@@ -140,7 +127,7 @@ Há relações de uma fase para duas fases e uma exceção de turma; não fazer 
 
 - Confirmar a semântica das colunas INDE históricas e atuais.
 - Esclarecer IPV=10,010 e IAA=10,002 com a fonte.
-- Obter ITP/OE ou confirmar formalmente sua ausência no arquivo fornecido.
+- Esclarecer documentalmente a disponibilidade e a aplicabilidade de ITP/OE nas fases de desenvolvimento.
 - Classificar ausências por indicador/fase.
 - Validar equivalência das fases e comparabilidade dos indicadores.
 
@@ -173,7 +160,7 @@ A rotina `scripts/audit_inde_columns.py` lê exclusivamente as abas PEDE2022, PE
 
 A comparação numérica descreve concordância entre colunas, mas não prova equivalência ou diferença conceitual. Correlação alta não demonstra que duas colunas medem o mesmo construto; diferenças numéricas também não explicam por si só qual coluna é o INDE oficial. A confirmação depende da documentação da fonte PEDE.
 
-A auditoria não altera a seleção atual do INDE nem recalcula transições. O resultado deve ser usado para documentar a pendência semântica antes de congelar o alvo. A aba 2025 permanece fora da leitura e da análise.
+A auditoria não altera a seleção atual do INDE nem recalcula transições. O resultado deve ser usado para documentar a pendência semântica antes de congelar o alvo. A aba PEDE2025 permanece fora da leitura e da análise.
 
 
 ## 3.7 Auditoria do pareamento longitudinal
