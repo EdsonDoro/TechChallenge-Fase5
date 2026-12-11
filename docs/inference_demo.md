@@ -10,7 +10,7 @@ Esta demonstração permite executar uma inferência reproduzível sem treinar o
 
 O baseline foi mantido como referência porque obteve o menor MAE na validação 2023→2024 (MAE 0,6360). O Random Forest apresentou RMSE marginalmente menor, mas MAE maior (0,6480); Ridge foi inferior nas duas métricas. Portanto, nenhum modelo supervisionado foi promovido.
 
-**Esta demonstração do baseline não é um endpoint, serviço implantado ou aplicação cliente.** Separadamente, o notebook `07_model_registry_didatico.ipynb` foi preparado para registrar o Random Forest no Unity Catalog Model Registry exclusivamente para demonstrar versionamento. Esse registro não representa aprovação produtiva nem substitui o baseline de persistência. A execução do notebook 07 ainda precisa ser comprovada no workspace.
+**Esta demonstração do baseline não é um endpoint, serviço implantado ou aplicação cliente.** Separadamente, o notebook `07_model_registry_didatico.ipynb` foi preparado para registrar o Random Forest no Unity Catalog Model Registry exclusivamente para demonstrar versionamento. Esse registro não representa aprovação produtiva nem substitui o baseline de persistência. A execução do notebook 07 foi confirmada: o modelo `workspace.default.pede_random_forest_didatico`, versão 1, está com status `READY` no Unity Catalog. Run ID: `81d36206ab964350bd1b4b775c261a9c`. [Abrir versão no Catalog Explorer](https://dbc-d3eebb7a-01a1.cloud.databricks.com/explore/data/models/workspace/default/pede_random_forest_didatico/version/1?o=7474643934397091). O registro é exclusivamente didático e não representa aprovação para produção.
 
 ## Execução local
 
