@@ -36,7 +36,7 @@ Essa conclusão é limitada aos dois períodos de desenvolvimento e não signifi
 
 ## Validação no Databricks
 
-Em 10/12/2026, conforme execução reportada e resultados apresentados no workspace Databricks, os sete notebooks originais (01 a 06) foram executados sem falhas após os ajustes de ambiente e configuração descritos em [notebooks/README.md](notebooks/README.md). O notebook 07 é uma etapa adicional e ainda precisa ser executado para comprovar a criação de uma versão no Model Registry.
+Em 10/12/2026, conforme execução reportada e resultados apresentados no workspace Databricks, os sete notebooks originais (01 a 06) foram executados sem falhas após os ajustes de ambiente e configuração descritos em [notebooks/README.md](notebooks/README.md). O notebook 07 foi executado no Databricks e a versão 1 do modelo didático foi confirmada como `READY` no Unity Catalog Model Registry.
 
 Resultados observados:
 
@@ -45,8 +45,8 @@ Resultados observados:
 - MLflow: experimento criado e três execuções registradas (baseline_persistencia, ridge e random_forest).
 - Monitoramento descritivo: duas transições, sem alvos ausentes; disponibilidade do INDE atual de 100% em 2022→2023 e aproximadamente 97,98% em 2023→2024. O notebook 06 foi executado sem previsões versionadas e informou que nenhum desempenho operacional foi inferido.
 - Monitoramento operacional conectado: não implementado.
-- Registro/versionamento didático: preparado no notebook 07, ainda sem evidência de execução; não afirmar que a versão já existe.
-- Quality Gate estrutural aprovado não equivale à aprovação para promoção produtiva. O Random Forest só será registrado para demonstrar o fluxo de MLflow/Unity Catalog.
+- Registro/versionamento didático: confirmado no notebook 07; versão 1 do modelo `workspace.default.pede_random_forest_didatico` com status `READY` no Unity Catalog. Registro exclusivamente didático, sem aprovação para produção.
+- Quality Gate estrutural aprovado não equivale à aprovação para promoção produtiva. O Random Forest foi registrado apenas para demonstrar o fluxo de MLflow/Unity Catalog.
 
 Métricas exibidas na tabela do MLflow (validação; valores arredondados):
 
@@ -144,4 +144,4 @@ A base de origem contém informações de estudantes. Não publique a planilha, 
 - [Rascunho do relatório final](reports/relatorio_final_rascunho.md): consolidação dos resultados e limitações para revisão antes da exportação em PDF.
 - [Índice de evidências](docs/evidence_index.txt): campos para inserir links reais do Databricks, MLflow, testes, apresentação e vídeo.
 
-A demonstração de inferência replica o INDE atual como referência e rejeita ausências; não treina modelo, não acessa PEDE2025 e não substitui implantação ou consumo por uma aplicação. O notebook 06 não encontrou previsões versionadas, portanto não existe monitoramento operacional comprovado. Os materiais finais e os comprovantes ainda precisam ser completados com evidências reais.
+A demonstração de inferência replica o INDE atual como referência e rejeita ausências; não treina modelo, não acessa PEDE2025 e não substitui implantação ou consumo por uma aplicação. O notebook 06 não encontrou previsões versionadas, portanto não existe monitoramento operacional comprovado. O registro didático do Random Forest está confirmado na versão 1 (`READY`), sem promoção, alias `Champion` ou endpoint.
