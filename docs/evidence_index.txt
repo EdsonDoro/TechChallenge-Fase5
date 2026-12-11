@@ -4,73 +4,64 @@ FIAP TECH CHALLENGE — FASE 5
 Repositório GitHub:
 https://github.com/EdsonDoro/TechChallenge-Fase5
 
-Branch de referência:
+Branch:
 docs/inferencia-governanca-entrega
 
-EVIDÊNCIAS A COMPLETAR PELO RESPONSÁVEL
+Pull request:
+https://github.com/EdsonDoro/TechChallenge-Fase5/pull/1
 
 1. Execução dos notebooks no Databricks
-- Workspace / pasta Git:
-[PREENCHER LINK OU IDENTIFICAÇÃO]
-- Evidência da execução dos notebooks 01 a 06:
-[PREENCHER LINK/PRINTS EXPORTADOS]
-- Evidência adicional do notebook 07 (Model Registry):
-[PREENCHER APÓS EXECUÇÃO]
-Observação: execução relatada pelo responsável não substitui a inclusão dos comprovantes na entrega.
+- Workspace / Git Folder: /Workspace/Users/edsondoro@gmail.com/TechChallenge-Fase5
+- Volume de dados controlado: /Volumes/workspace/default/pede_raw/
+- Execução dos notebooks 01 a 06: reportada pelo responsável.
+- Notebook 07: execução confirmada; treino 2022→2023 com 570 registros e 13 preditores.
 
 2. MLflow
-- Experimento:
-[PREENCHER LINK DO EXPERIMENTO NO WORKSPACE]
-- Evidência dos três runs e métricas:
-[PREENCHER LINK/PRINT]
-- Model Registry (notebook 07 — demonstração didática):
-Modelo esperado: `workspace.default.pede_random_forest_didatico`
-Status: PENDENTE DE EXECUÇÃO E VERIFICAÇÃO
-- Link do modelo no Catalog Explorer e versão criada:
-[PREENCHER APÓS EXECUÇÃO]
-- Run ID associado:
-[PREENCHER APÓS EXECUÇÃO]
-Observação: registro didático, não aprovado para produção; não criar alias Champion nem endpoint.
+- Experimento: https://dbc-d3eebb7a-01a1.cloud.databricks.com/ml/experiments/4372759919671162?o=7474643934397091
+- Run do registro didático (random_forest_registry_demo):
+  https://dbc-d3eebb7a-01a1.cloud.databricks.com/ml/experiments/4372759919671162/runs/81d36206ab964350bd1b4b775c261a9c?o=7474643934397091
+- Logged Model:
+  https://dbc-d3eebb7a-01a1.cloud.databricks.com/ml/experiments/4372759919671162/models/m-45dc9e189bee46eea2b3c3273e5edc52?o=7474643934397091
+- Run ID: 81d36206ab964350bd1b4b775c261a9c
+- Métricas do run: baseline_validation_mae=0.636002; validation_mae_reference=0.647991; validation_rmse_reference=0.819579; features_count=13; n_estimators=300; min_samples_leaf=3; random_state=42; train_period=2022->2023.
 
-3. Quality Gate
-- Execução estrutural:
-[PREENCHER LINK/PRINT]
-- Saída de promoção:
-[PREENCHER LINK/PRINT]
-Resultado conhecido: nenhum candidato superou a persistência em MAE; não promover.
+3. Unity Catalog Model Registry — registro didático
+- Modelo: workspace.default.pede_random_forest_didatico
+- Versão: 1
+- Status confirmado: READY
+- Catalog Explorer:
+  https://dbc-d3eebb7a-01a1.cloud.databricks.com/explore/data/models/workspace/default/pede_random_forest_didatico/version/1?o=7474643934397091
+- Run associado: 81d36206ab964350bd1b4b775c261a9c
+- Aprovação para produção: NÃO APROVADO — registro exclusivamente didático.
+- Não foi criado alias Champion nem endpoint.
 
-4. Testes automatizados
-- Evidência local reportada: 93 testes aprovados em 21,26 s.
-- Log/artefato dos testes:
-[PREENCHER LINK DO ARTEFATO, SE DISPONÍVEL]
-Nota: resultado local reportado; não afirmar execução dos testes no Databricks.
+4. Quality Gate
+- Quality Gate estrutural: aprovado para os períodos e artefatos verificados.
+- Promoção: reprovada; nenhum candidato superou a persistência em MAE (0.6360).
+- O registro do Random Forest não altera essa decisão.
 
-5. Demonstração de inferência
+5. Testes automatizados
+- Execução local reportada: 93 testes aprovados em 21,26 s.
+- Resultado local; não afirmar execução da suíte no Databricks.
+
+6. Demonstração de inferência
 - Script: scripts/predict_persistence.py
 - Documentação: docs/inference_demo.md
-- Execução real e saída sintética:
-[PREENCHER LINK/ARTEFATO APÓS EXECUTAR]
-Nota: demonstração local de baseline; não é endpoint implantado.
+- Baseline de persistência com entrada sintética; não é endpoint implantado.
 
-6. Monitoramento e governança
+7. Monitoramento e governança
 - Plano: docs/monitoring_governance_plan.md
-- Monitoramento operacional:
-Não implantado. O notebook 06 não encontrou previsões versionadas.
+- Monitoramento operacional: NÃO implantado. O notebook 06 não encontrou previsões versionadas.
 
-7. Relatório e apresentação
-- Relatório PDF final:
-[PREENCHER LINK APÓS REVISÃO E EXPORTAÇÃO]
-- Apresentação PPT/PDF:
-[PREENCHER LINK APÓS CRIAÇÃO E REVISÃO]
+8. Relatório e apresentação
+- Rascunho técnico: reports/relatorio_final_rascunho.md
+- PDF final e apresentação: pendentes de revisão/exportação e inclusão dos links definitivos.
 
-8. Vídeo (até 5 minutos)
-- Link:
-[PREENCHER APÓS GRAVAÇÃO E PUBLICAÇÃO]
-
-9. Arquivo TXT de links/evidências
-- Este arquivo é o índice-base. Substituir os campos entre colchetes pelos links definitivos antes da entrega.
+9. Vídeo (até 5 minutos)
+- Link: pendente de gravação/publicação.
 
 IMPORTANTE
 - Não incluir planilha bruta, nomes, RA, dados individuais, credenciais ou tokens.
-- Não alegar implantação, monitoramento operacional ou execução que não esteja comprovada. O registro didático só poderá ser declarado após verificar a versão no Unity Catalog.
+- Não alegar implantação, monitoramento operacional ou aprovação produtiva.
+- O registro no Unity Catalog está confirmado, mas é exclusivamente didático.
 - O holdout 2024→2025 permanece reservado até autorização explícita.
