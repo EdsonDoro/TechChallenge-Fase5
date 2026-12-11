@@ -33,11 +33,12 @@ python scripts/predict_persistence.py --input data/sample/inference_input.csv --
 
 A saída contém o número da linha, a estimativa e a identificação do método. A rotina falha se `INDE_atual` estiver ausente ou não puder ser convertido em número. Não faz imputação, clipping ou correção automática.
 
+**Validação funcional:** o script foi testado com um CSV sintético de três linhas, confirmando a geração da saída pelo baseline de persistência. Esse teste é uma verificação funcional local; não representa implantação, execução de endpoint ou avaliação com dados reais.
+
 ## Limitações
 
 - A regra apenas replica o INDE atual; não aprende padrões.
 - A avaliação reportada é temporal e restrita aos períodos de desenvolvimento.
 - A demonstração não acessa PEDE2025 nem a transição 2024→2025.
 - O registro didático do Random Forest não altera a decisão do Quality Gate e não deve receber alias `Champion`.
-- A execução local do script ainda precisa ser registrada como evidência pelo responsável pela entrega.
 - Qualquer uso real exigiria validação de dados, controles de acesso, avaliação de impacto, revisão humana e aprovação institucional.
