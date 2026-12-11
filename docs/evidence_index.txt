@@ -59,7 +59,9 @@ https://github.com/EdsonDoro/TechChallenge-Fase5/pull/1
 
 8. Relatório e apresentação
 - Rascunho técnico: reports/relatorio_final_rascunho.md
-- PDF final e apresentação: pendentes de revisão/exportação e inclusão dos links definitivos.
+- Relatório técnico PDF e apresentação PowerPoint gerados para revisão; arquivos finais devem ser adicionados em `reports/entrega/` após conferência visual.
+- Arquivos gerados nesta etapa: `relatorio_tecnico_datathon_passos_magicos.pdf` e `apresentacao_datathon_passos_magicos.pptx`.
+- Revisão visual pelo responsável: pendente.
 
 9. Vídeo (até 5 minutos)
 - Link: pendente de gravação/publicação.
