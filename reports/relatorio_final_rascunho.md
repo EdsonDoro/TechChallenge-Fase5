@@ -28,13 +28,13 @@ A avaliação compara um baseline de persistência, Ridge e Random Forest na mes
 
 A partição de validação continha 692 registros; 678 compuseram a comparação comum porque a avaliação do baseline exige INDE atual disponível. Os 14 registros restantes não foram incluídos na coorte comparável.
 
-A persistência obteve o menor MAE. O Random Forest apresentou RMSE marginalmente menor, mas não superou a persistência em MAE. Ridge foi inferior ao baseline nas duas métricas. Assim, a decisão para uso preditivo/produção é não promover modelos supervisionados. Para cumprir a demonstração didática do fluxo de MLOps, o notebook 07 prepara o registro de uma versão do Random Forest no Unity Catalog Model Registry, sem alterar essa decisão.
+A persistência obteve o menor MAE. O Random Forest apresentou RMSE marginalmente menor, mas não superou a persistência em MAE. Ridge foi inferior ao baseline nas duas métricas. Assim, a decisão para uso preditivo/produção é não promover modelos supervisionados. Para demonstrar o fluxo de MLOps, o notebook 07 registrou a versão 1 do Random Forest no Unity Catalog Model Registry. O status foi confirmado como `READY`; o registro é exclusivamente didático e não altera a decisão de não promover modelos supervisionados.
 
 ## 5. MLflow e Quality Gate
 
 Os experimentos de baseline, Ridge e Random Forest foram registrados no MLflow com métricas e parâmetros agregados. O Quality Gate estrutural foi executado e aprovou a consistência dos períodos e artefatos verificados. A etapa de promoção, entretanto, reprovou os candidatos porque nenhum superou o MAE da persistência.
 
-A aprovação estrutural não significa promoção de modelo. O notebook 07 foi acrescentado para registrar o artefato Random Forest no Unity Catalog com a tag `didactic_only_not_production`. A existência de uma versão ainda depende da execução no workspace e da conferência no Catalog Explorer; até essa confirmação, não declarar o registro como concluído. Mesmo após o registro, o modelo não estará aprovado para produção.
+A aprovação estrutural não significa promoção de modelo. O notebook 07 foi acrescentado para registrar o artefato Random Forest no Unity Catalog com a tag `didactic_only_not_production`. A versão 1 foi criada e conferida no Catalog Explorer com status `READY`. Modelo: `workspace.default.pede_random_forest_didatico`. Run ID: `81d36206ab964350bd1b4b775c261a9c`. Link: https://dbc-d3eebb7a-01a1.cloud.databricks.com/explore/data/models/workspace/default/pede_random_forest_didatico/version/1?o=7474643934397091. O registro é exclusivamente didático; o modelo não está aprovado para produção, não recebeu alias `Champion` e não possui endpoint.
 
 ## 6. Inferência e monitoramento
 
@@ -60,4 +60,4 @@ Foi preparada uma demonstração local do baseline de persistência, identificad
 
 ## 9. Evidências
 
-Consultar `docs/evidence_index.txt` para completar os links de repositório, execuções, MLflow, Model Registry, Quality Gate, testes e materiais finais. A versão do modelo didático, o link do Catalog Explorer e o Run ID permanecem pendentes até a execução do notebook 07.
+Consultar `docs/evidence_index.txt` para completar os links de repositório, execuções, MLflow, Model Registry, Quality Gate, testes e materiais finais. A versão do modelo didático, o link do Catalog Explorer e o Run ID estão documentados: versão 1 (`READY`), Run ID `81d36206ab964350bd1b4b775c261a9c`.
