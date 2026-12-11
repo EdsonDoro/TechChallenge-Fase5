@@ -96,7 +96,7 @@ Write-Host "Todos os arquivos Python foram compilados."
 if ($LASTEXITCODE -ne 0) { throw "A suíte de testes falhou." }
 ```
 
-Última execução local reportada em 10/12/2026: **93 testes aprovados em 21,26 s**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. Essa evidência corresponde à execução local reportada; não representa uma execução de testes no Databricks.
+Últimas execuções reportadas em 11/12/2026: **93 testes aprovados localmente em 21,26 s** e **93 testes aprovados no terminal Databricks em 24,93 s**. Os testes usam dados sintéticos e verificam, entre outras regras, que alterações no holdout não afetam os resultados dos experimentos de desenvolvimento. As duas execuções são evidências distintas; consulte `docs/evidence_index.txt` para os comandos e respectivos ambientes.
 
 ## Execução reproduzível
 
