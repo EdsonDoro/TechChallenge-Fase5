@@ -23,7 +23,8 @@ https://github.com/EdsonDoro/TechChallenge-Fase5/pull/1
 - Logged Model:
   https://dbc-d3eebb7a-01a1.cloud.databricks.com/ml/experiments/4372759919671162/models/m-45dc9e189bee46eea2b3c3273e5edc52?o=7474643934397091
 - Run ID: 81d36206ab964350bd1b4b775c261a9c
-- Métricas do run: baseline_validation_mae=0.636002; validation_mae_reference=0.647991; validation_rmse_reference=0.819579; features_count=13; n_estimators=300; min_samples_leaf=3; random_state=42; train_period=2022->2023.
+- Parâmetros registrados no run: baseline_validation_mae=0.636002; validation_mae_reference=0.647991; validation_rmse_reference=0.819579; features_count=13; n_estimators=300; min_samples_leaf=3; random_state=42; train_period=2022->2023.
+- Observação de rastreabilidade: os valores acima foram registrados como parâmetros do run; run.data.metrics está vazio. As métricas comparativas de validação estão documentadas nos relatórios e notebooks do projeto, não como métricas desse run didático.
 
 3. Unity Catalog Model Registry — registro didático
 - Modelo: workspace.default.pede_random_forest_didatico
@@ -41,13 +42,16 @@ https://github.com/EdsonDoro/TechChallenge-Fase5/pull/1
 - O registro do Random Forest não altera essa decisão.
 
 5. Testes automatizados
-- Execução local reportada: 93 testes aprovados em 21,26 s.
-- Resultado local; não afirmar execução da suíte no Databricks.
+- Execução local reportada anteriormente: 93 testes aprovados em 21,26 s.
+- Revalidação no terminal Databricks em 11/12/2026: 93 testes aprovados em 24,93 s.
+- Comando de revalidação: PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider --assert=plain
+- Ambas as execuções passaram; a execução local e a execução no terminal Databricks são evidências distintas.
 
 6. Demonstração de inferência
 - Script: scripts/predict_persistence.py
 - Documentação: docs/inference_demo.md
-- Baseline de persistência com entrada sintética; não é endpoint implantado.
+- Baseline de persistência com entrada sintética; teste funcional realizado com CSV sintético de três linhas.
+- Não é endpoint implantado nem modelo supervisionado promovido.
 
 7. Monitoramento e governança
 - Plano: docs/monitoring_governance_plan.md
