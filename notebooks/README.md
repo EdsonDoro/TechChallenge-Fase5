@@ -55,7 +55,7 @@ python -m pytest -v
 
 ## Registro da execução no Databricks
 
-Em 10/12/2026, o responsável confirmou a execução integral dos sete notebooks originais no workspace Databricks, sem falhas após ajustes de ambiente e configuração. O notebook 07 foi adicionado posteriormente e ainda depende de execução.
+Em 10/12/2026, o responsável confirmou a execução integral dos sete notebooks originais no workspace Databricks, sem falhas após ajustes de ambiente e configuração. O notebook 07 foi executado posteriormente; a versão 1 do modelo didático foi confirmada como `READY` no Unity Catalog.
 
 - A planilha original foi armazenada fora do repositório, no Volume gerenciado `/Volumes/workspace/default/pede_raw/`.
 - Foi necessário instalar `openpyxl` no ambiente do notebook com `%pip install openpyxl`.
@@ -66,7 +66,7 @@ Em 10/12/2026, o responsável confirmou a execução integral dos sete notebooks
 - O notebook 06 gerou resumo descritivo para 2022→2023 (570 registros, nenhum alvo ausente, INDE atual disponível em 100%) e 2023→2024 (692 registros, nenhum alvo ausente, INDE atual disponível em aproximadamente 97,98%).
 - O notebook 06 foi executado integralmente. Como não havia arquivo de previsões versionadas, informou: “Sem previsões versionadas para monitorar. Nenhum desempenho operacional foi inferido.”
 - O monitoramento é demonstrativo/descritivo; não há monitoramento operacional conectado.
-- O notebook 07 foi preparado para registrar uma versão didática do Random Forest no Unity Catalog; a execução e a existência da versão ainda não estão comprovadas.
+- O notebook 07 foi preparado para registrar uma versão didática do Random Forest no Unity Catalog; a execução e a versão 1 estão confirmadas como `READY` no Unity Catalog.
 
 ### Métricas registradas no MLflow
 
@@ -82,13 +82,13 @@ O MAE é a métrica principal. A persistência apresentou o menor MAE e permanec
 
 Os 692 registros da partição de validação não equivalem ao número de observações avaliadas: 678 tinham INDE atual disponível para a comparação comum com o baseline. Os 14 restantes não entraram nessa comparação.
 
-A aprovação estrutural do Quality Gate não deve ser interpretada como aprovação para promoção de modelo. A decisão produtiva continua sendo não promover os modelos supervisionados. O notebook 07 é uma demonstração separada de registro didático e ainda precisa de execução e evidência no workspace.
+A aprovação estrutural do Quality Gate não deve ser interpretada como aprovação para promoção de modelo. A decisão produtiva continua sendo não promover os modelos supervisionados. O notebook 07 é uma demonstração separada de registro didático e foi executado e sua versão 1 foi confirmada no Catalog Explorer com status `READY`.
 
 ## Notebook 07 — registro didático no Model Registry
 
 Execute somente depois dos notebooks 02, 03 e 04. O notebook treina o mesmo pipeline Random Forest com os parâmetros já definidos no projeto (`n_estimators=300`, `min_samples_leaf=3`, `random_state=42`), usando exclusivamente 2022→2023. Ele não utiliza a validação para retreino, não acessa PEDE2025 e não modifica o Quality Gate.
 
-O registro é direcionado a `workspace.default.pede_random_forest_didatico`, com URI de registry `databricks-uc`. O usuário precisa de `USE CATALOG`, `USE SCHEMA` e `CREATE MODEL` no catálogo/schema. A execução só estará comprovada depois de confirmar uma versão associada ao run no Catalog Explorer. Não atribuir alias `Champion`, não criar endpoint e não chamar o modelo de aprovado para produção. Se houver erro de permissão ou de compatibilidade de MLflow, interrompa e registre a mensagem; não contorne alterando o catálogo ou o modelo.
+O registro é direcionado a `workspace.default.pede_random_forest_didatico`, com URI de registry `databricks-uc`. O usuário precisa de `USE CATALOG`, `USE SCHEMA` e `CREATE MODEL` no catálogo/schema. A execução foi confirmada: versão 1 criada e associada ao run `81d36206ab964350bd1b4b775c261a9c`, com status `READY` no Catalog Explorer. Não atribuir alias `Champion`, não criar endpoint e não chamar o modelo de aprovado para produção. Se houver erro de permissão ou de compatibilidade de MLflow, interrompa e registre a mensagem; não contorne alterando o catálogo ou o modelo.
 
 ## Situação dos testes automatizados
 
