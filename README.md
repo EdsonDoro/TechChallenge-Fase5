@@ -30,13 +30,13 @@ Investigar se é possível estimar o INDE do estudante no ano seguinte usando so
 
 Os experimentos temporais, a divisão agrupada por estudante, o Group K-Fold e as correções históricas não demonstraram ganho consistente sobre a persistência do INDE atual. A persistência permanece como baseline principal. Os resultados e suas limitações estão consolidados em [Matriz de experimentos e decisões](docs/experiment_matrix.md).
 
-Na rodada de validação no Databricks, o baseline também apresentou o menor MAE entre as três execuções registradas. O Random Forest apresentou RMSE ligeiramente menor, mas MAE superior ao baseline; Ridge teve resultados inferiores nas duas métricas. Assim, nenhum modelo supervisionado foi promovido.
+Na validação temporal do Databricks, o baseline apresentou o menor MAE (0,6360). O Random Forest teve MAE 0,6480 e RMSE 0,8196; Ridge foi inferior nas duas métricas. Portanto, nenhum modelo supervisionado foi aprovado para substituir a persistência. Para fins didáticos, foi acrescentado o notebook 07, que registra uma versão do Random Forest no Unity Catalog Model Registry, explicitamente marcada como `didactic_only_not_production`. Esse registro demonstra versionamento, não promoção produtiva.
 
 Essa conclusão é limitada aos dois períodos de desenvolvimento e não significa que nenhuma abordagem futura possa funcionar com dados adicionais, semântica confirmada e maior histórico.
 
 ## Validação no Databricks
 
-Em 10/12/2026, conforme execução reportada e resultados apresentados no workspace Databricks, os sete notebooks da sequência oficial foram executados sem falhas após os ajustes de ambiente e configuração descritos em [notebooks/README.md](notebooks/README.md).
+Em 10/12/2026, conforme execução reportada e resultados apresentados no workspace Databricks, os sete notebooks originais (01 a 06) foram executados sem falhas após os ajustes de ambiente e configuração descritos em [notebooks/README.md](notebooks/README.md). O notebook 07 foi executado no Databricks e a versão 1 do modelo didático foi confirmada como `READY` no Unity Catalog Model Registry.
 
 Resultados observados:
 
@@ -45,17 +45,18 @@ Resultados observados:
 - MLflow: experimento criado e três execuções registradas (baseline_persistencia, ridge e random_forest).
 - Monitoramento descritivo: duas transições, sem alvos ausentes; disponibilidade do INDE atual de 100% em 2022→2023 e aproximadamente 97,98% em 2023→2024. O notebook 06 foi executado sem previsões versionadas e informou que nenhum desempenho operacional foi inferido.
 - Monitoramento operacional conectado: não implementado.
-- Quality Gate estrutural aprovado não equivale à aprovação para promoção de modelo. Os modelos supervisionados permaneceram não promovidos.
+- Registro/versionamento didático: confirmado no notebook 07; versão 1 do modelo `workspace.default.pede_random_forest_didatico` com status `READY` no Unity Catalog. Registro exclusivamente didático, sem aprovação para produção.
+- Quality Gate estrutural aprovado não equivale à aprovação para promoção produtiva. O Random Forest foi registrado apenas para demonstrar o fluxo de MLflow/Unity Catalog.
 
 Métricas exibidas na tabela do MLflow (validação; valores arredondados):
 
 | Modelo | MAE | RMSE |
 |---|---:|---:|
 | baseline_persistencia | 0,6360 | 0,8210 |
-| random_forest | 0,6480 | 0,8195 |
+| random_forest | 0,6480 | 0,8196 |
 | ridge | 0,7961 | 1,0104 |
 
-O baseline tem o menor MAE, métrica principal definida no projeto. O Random Forest tem RMSE marginalmente menor, mas não supera o baseline em MAE. A decisão registrada é manter a persistência como referência e não promover os modelos supervisionados.
+O baseline tem o menor MAE, métrica principal definida no projeto. O Random Forest tem RMSE marginalmente menor, mas não supera o baseline em MAE. A decisão registrada é manter a persistência como referência e não aprovar modelos supervisionados para produção. O Random Forest poderá ser registrado apenas como artefato didático, sem alias `Champion` ou endpoint.
 
 Na reexecução final do notebook 05, o Quality Gate exibiu: “REPROVADO PARA PROMOÇÃO: nenhum candidato superou a persistência em MAE. MAE baseline: 0.6360”. O resultado confirma a decisão de não promover candidatos; a reprovação é do critério de promoção, não da execução do notebook nem da integridade estrutural.
 
@@ -111,7 +112,7 @@ A preparação carrega somente 2022, 2023 e 2024. O treino usa 2022→2023 e a v
 
 ## Notebooks
 
-Consulte [notebooks/README.md](notebooks/README.md) para a sequência oficial, dependências entre etapas, instruções locais e registro da execução no Databricks. A sequência oficial contém sete notebooks, numerados de 01 a 06, com duas etapas identificadas como 02: investigação da qualidade e preparação dos dados.
+Consulte [notebooks/README.md](notebooks/README.md) para a sequência, dependências e instruções. O fluxo agora contém oito notebooks: os sete originais (01 a 06, com duas etapas identificadas como 02) e o notebook adicional 07, dedicado ao registro didático do Random Forest no Unity Catalog Model Registry.
 
 ## Relatórios consolidados
 
@@ -135,3 +136,12 @@ Os relatórios usam somente PEDE2022, PEDE2023 e PEDE2024. O RA é utilizado ape
 ## Privacidade e uso responsável
 
 A base de origem contém informações de estudantes. Não publique a planilha, nomes, RA, registros individuais ou saídas que permitam reidentificação. Qualquer resultado deve ser interpretado como apoio à análise, com revisão humana e atenção às limitações de cobertura, semântica e comparabilidade.
+
+## Inferência de referência, monitoramento e entrega
+
+- [Demonstração de inferência](docs/inference_demo.md): execução local do baseline de persistência com entrada sintética. Não é endpoint nem modelo supervisionado promovido.
+- [Plano de monitoramento e governança](docs/monitoring_governance_plan.md): controles propostos, status atual e pendências para eventual operação.
+- [Rascunho do relatório final](reports/relatorio_final_rascunho.md): consolidação dos resultados e limitações para revisão antes da exportação em PDF.
+- [Índice de evidências](docs/evidence_index.txt): campos para inserir links reais do Databricks, MLflow, testes, apresentação e vídeo.
+
+A demonstração de inferência replica o INDE atual como referência e rejeita ausências; não treina modelo, não acessa PEDE2025 e não substitui implantação ou consumo por uma aplicação. O notebook 06 não encontrou previsões versionadas, portanto não existe monitoramento operacional comprovado. O registro didático do Random Forest está confirmado na versão 1 (`READY`), sem promoção, alias `Champion` ou endpoint.
